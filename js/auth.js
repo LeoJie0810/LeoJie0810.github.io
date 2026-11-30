@@ -22,6 +22,8 @@
   var client = null;
   var currentUser = null;
   var currentSession = null;
+  var profile = null;   /* { username, nickname, bio, avatar_url } */
+  var profileWaiters = [];
   var listeners = [];
   var booting = null;
   var loadingLib = false;
@@ -65,9 +67,11 @@
         var u = (session && session.user) || null;
         currentUser = u;
         currentSession = session || null;
+        if (!u) profile = null;
         refreshNav();
         refreshModal();
         emit();
+        if (u) loadProfile();
         if (u && pendingVerifyNotice){
           pendingVerifyNotice = false;
           cleanUrl();
@@ -79,8 +83,10 @@
         var s = res && res.data && res.data.session;
         currentSession = s || null;
         currentUser = (s && s.user) || null;
+        if (!currentUser) profile = null;
         refreshNav();
         emit();
+        if (currentUser) loadProfile();
         return client;
       }).catch(function(){
         refreshNav();
@@ -95,6 +101,51 @@
     for (var i = 0; i < listeners.length; i++){
       try { listeners[i](currentUser, currentSession); } catch(e){}
     }
+  }
+
+  /* ---------- 用户资料（profiles 表） ---------- */
+  function loadProfile(){
+    if (!client || !currentUser) return Promise.resolve(null);
+    return client.from("profiles")
+      .select("username,nickname,bio,avatar_url")
+      .eq("id", currentUser.id)
+      .maybeSingle()
+      .then(function(res){
+        if (!res.error && res.data) profile = res.data;
+        else if (!profile) profile = fallbackProfile();
+        var ws = profileWaiters;
+        profileWaiters = [];
+        ws.forEach(function(f){ try { f(profile); } catch(e){} });
+        refreshNav();
+        refreshModal();
+        return profile;
+      })
+      .catch(function(){ return profile || fallbackProfile(); });
+  }
+
+  function fallbackProfile(){
+    var meta = (currentUser && currentUser.user_metadata) || {};
+    var mail = (currentUser && currentUser.email) || "";
+    var pre = mail.split("@")[0] || "user";
+    return {
+      username: meta.username || pre,
+      nickname: meta.nickname || meta.username || pre,
+      bio: "",
+      avatar_url: ""
+    };
+  }
+
+  function displayName(){
+    if (profile && profile.nickname) return profile.nickname;
+    if (profile && profile.username) return profile.username;
+    var meta = (currentUser && currentUser.user_metadata) || {};
+    if (meta.nickname) return meta.nickname;
+    if (meta.username) return meta.username;
+    return ((currentUser && currentUser.email) || "账号").split("@")[0];
+  }
+
+  function avatarUrl(){
+    return (profile && profile.avatar_url) ? profile.avatar_url : "";
   }
 
   /* ---------- 轻提示 ---------- */
@@ -155,7 +206,7 @@
     if (currentUser){
       btn.classList.add("on");
       btn.title = currentUser.email || "已登录";
-      if (name) name.textContent = (currentUser.email || "账号").split("@")[0];
+      if (name) name.textContent = displayName();
     } else {
       btn.classList.remove("on");
       btn.title = "登录 / 注册";
@@ -176,14 +227,21 @@
         '<p class="la-sub" id="laSub">登录后，本站的进度与设置会在各个设备之间同步</p>' +
         '<div id="laForm">' +
           '<input class="la-input" type="email" id="laEmail" placeholder="邮箱" autocomplete="username">' +
+          '<input class="la-input" type="text" id="laUser" placeholder="用户名（3-20 位字母数字下划线，全站唯一）" autocomplete="off" style="display:none">' +
+          '<input class="la-input" type="text" id="laNick" placeholder="昵称（显示用，可不填）" autocomplete="off" style="display:none">' +
           '<input class="la-input" type="password" id="laPwd" placeholder="密码（至少 6 位）" autocomplete="current-password">' +
           '<input class="la-input" type="password" id="laPwd2" placeholder="再次输入密码" autocomplete="new-password" style="display:none">' +
           '<div class="la-actions"><button class="la-btn" id="laCancel">取消</button><button class="la-btn la-primary" id="laSubmit">登录</button></div>' +
           '<div class="la-switch" id="laSwitch">没有账号？<a id="laToggle">注册一个</a></div>' +
         '</div>' +
         '<div id="laProfile" hidden>' +
+          '<div class="la-userline">' +
+            '<img class="la-ava" id="laAva" alt="头像" hidden>' +
+            '<div class="la-usertxt"><b id="laNick2">—</b><span class="la-uname" id="laUser2">@—</span></div>' +
+          '</div>' +
           '<div class="la-info"><b id="laMail">—</b><span id="laStatus">已登录</span></div>' +
-          '<div class="la-actions"><button class="la-btn" id="laClose2">关闭</button><button class="la-btn" id="laLogout">退出登录</button></div>' +
+          '<div class="la-actions"><a class="la-btn" id="laMe" href="/me/">我的主页</a><button class="la-btn" id="laLogout">退出登录</button></div>' +
+          '<div class="la-actions"><button class="la-btn" id="laClose2">关闭</button></div>' +
         '</div>' +
         '<div id="laVerify" hidden>' +
           '<p class="la-sub">验证对象：<b id="laVerifyMail">—</b>。把邮件里的 6 位验证码填在下面；没收到就点下面的重新发送。</p>' +
@@ -199,6 +257,8 @@
     var el = {
       mask: mask,
       email: mask.querySelector("#laEmail"),
+      user: mask.querySelector("#laUser"),
+      nick: mask.querySelector("#laNick"),
       pwd: mask.querySelector("#laPwd"),
       pwd2: mask.querySelector("#laPwd2"),
       submit: mask.querySelector("#laSubmit"),
@@ -281,11 +341,15 @@
     var b = document.getElementById("laSubmit");
     var sw = document.getElementById("laSwitch");
     var p2 = document.getElementById("laPwd2");
+    var uEl = document.getElementById("laUser");
+    var nEl = document.getElementById("laNick");
     if (!t) return;
     if (p2) p2.style.display = mode === "signup" ? "" : "none";
+    if (uEl) uEl.style.display = mode === "signup" ? "" : "none";
+    if (nEl) nEl.style.display = mode === "signup" ? "" : "none";
     if (mode === "signup"){
       t.textContent = "注册账号";
-      s.textContent = "注册后会往邮箱发 6 位验证码，填进来就能完成验证";
+      s.textContent = "注册后会往邮箱发 6 位验证码；用户名全站唯一，之后可用它进入自己的主页";
       b.textContent = "注册";
       sw.innerHTML = '已有账号？<a id="laToggle">直接登录</a>';
     } else {
@@ -334,6 +398,21 @@
     if (v) v.hidden = true;
     var mail = document.getElementById("laMail");
     if (mail) mail.textContent = currentUser ? currentUser.email : "—";
+    var n2 = document.getElementById("laNick2");
+    if (n2) n2.textContent = currentUser ? displayName() : "—";
+    var u2 = document.getElementById("laUser2");
+    if (u2) u2.textContent = (profile && profile.username) ? ("@" + profile.username) : "@—";
+    var ava = document.getElementById("laAva");
+    var au = avatarUrl();
+    if (ava){
+      if (au){ ava.src = au; ava.hidden = false; }
+      else { ava.removeAttribute("src"); ava.hidden = true; }
+    }
+    var me = document.getElementById("laMe");
+    if (me && currentUser){
+      var un = (profile && profile.username) || (currentUser.user_metadata && currentUser.user_metadata.username) || "";
+      me.href = un ? ("/me/?u=" + encodeURIComponent(un)) : "/me/";
+    }
   }
 
   /* 进入验证码面板 */
@@ -403,6 +482,7 @@
   function errText(m){
     var x = m || "";
     if (/Invalid login credentials/i.test(x)) return "邮箱或密码不正确";
+    if (/duplicate key|profiles_username_key|Database error saving new user/i.test(x)) return "这个用户名已被占用，换一个再试";
     if (/already registered/i.test(x)) return "该邮箱已注册，请直接登录";
     if (/at least 6 characters/i.test(x)) return "密码至少需要 6 位";
     if (/Email not confirmed/i.test(x)) return "这个邮箱还没验证，去邮箱找验证码填进来";
@@ -421,8 +501,12 @@
     var email = (el.email.value || "").trim();
     var pwd = el.pwd.value || "";
     var pwd2 = el.pwd2.value || "";
+    var uname = (el.user && el.user.value || "").trim();
+    var nick = (el.nick && el.nick.value || "").trim();
     if (!email || !pwd){ msg("邮箱和密码都要填"); return; }
     if (mode === "signup"){
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(uname)){ msg("用户名要 3-20 位，只能用字母、数字、下划线"); if (el.user) el.user.focus(); return; }
+      if (nick.length > 20){ msg("昵称最多 20 个字"); if (el.nick) el.nick.focus(); return; }
       if (pwd.length < 6){ msg("密码至少需要 6 位"); return; }
       if (!pwd2){ msg("请再输入一次密码"); el.pwd2.focus(); return; }
       if (pwd !== pwd2){ msg("两次输入的密码不一致"); el.pwd2.focus(); return; }
@@ -430,11 +514,22 @@
     el.submit.disabled = true;
     msg(mode === "signup" ? "正在注册…" : "正在登录…", true);
 
-    var req = mode === "signup"
-      ? client.auth.signUp({ email: email, password: pwd, options: { emailRedirectTo: redirectTo() } })
-      : client.auth.signInWithPassword({ email: email, password: pwd });
+    var pre = Promise.resolve();
+    if (mode === "signup"){
+      pre = client.from("profiles").select("id").eq("username", uname).maybeSingle().then(function(chk){
+        if (chk && chk.data) throw new Error("USERNAME_TAKEN");
+      });
+    }
 
-    req.then(function(res){
+    pre.then(function(){
+      return mode === "signup"
+        ? client.auth.signUp({
+            email: email,
+            password: pwd,
+            options: { emailRedirectTo: redirectTo(), data: { username: uname, nickname: nick || uname } }
+          })
+        : client.auth.signInWithPassword({ email: email, password: pwd });
+    }).then(function(res){
       el.submit.disabled = false;
       if (res && res.error){
         var em = (res.error.message || "");
@@ -472,8 +567,13 @@
       refreshNav();
       showProfile();
       emit();
+      if (currentUser) loadProfile().then(function(){ showProfile(); });
     }).catch(function(e){
       el.submit.disabled = false;
+      if (e && e.message === "USERNAME_TAKEN"){
+        msg("用户名「" + uname + "」已被占用，换一个");
+        return;
+      }
       msg("网络异常：" + (e && e.message ? e.message : "请重试"));
     });
   }
@@ -488,6 +588,8 @@
     client: function(){ return client; },
     user: function(){ return currentUser; },
     session: function(){ return currentSession; },
+    profile: function(){ return profile; },
+    refreshProfile: function(){ return loadProfile(); },
     onChange: function(fn){
       if (typeof fn !== "function") return;
       listeners.push(fn);

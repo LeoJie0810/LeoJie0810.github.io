@@ -82,6 +82,12 @@ body.is-home .nav:not(.scrolled) .auth-btn:hover{background:rgba(255,255,255,.24
 .la-switch{margin-top:12px;font-size:13px;color:var(--la-sub);text-align:center}
 .la-switch a{color:var(--la-accent);font-weight:600;cursor:pointer}
 .la-info{display:flex;flex-direction:column;gap:4px;padding:2px 0 4px}
+.la-userline{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.la-ava{width:52px;height:52px;border-radius:50%;object-fit:cover;border:1px solid var(--la-line);background:var(--la-soft);flex:0 0 auto}
+.la-usertxt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.la-usertxt b{font-size:16px;color:var(--la-ink);line-height:1.25}
+.la-uname{font-size:12.5px;color:var(--la-sub)}
+a.la-btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .la-info b{font-size:15px;word-break:break-all;color:var(--la-ink)}
 .la-info span{font-size:12.5px;color:var(--la-accent)}
 .la-msg{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--la-err)}
