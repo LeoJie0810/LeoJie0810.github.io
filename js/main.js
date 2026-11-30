@@ -3,23 +3,67 @@
 
   var html = document.documentElement;
 
-  /* ---------- 主题 ---------- */
-  function applyTheme(t) {
-    html.setAttribute('data-theme', t);
-    try { localStorage.setItem('aurora_theme', t); } catch (e) {}
+  /* ---------- 主题（跟随系统 / 浅色 / 深色，全站共用一把钥匙） ---------- */
+  var THEME_KEY = 'aurora_theme';
+  var mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var themeMode = 'auto';
+  try {
+    var st = localStorage.getItem(THEME_KEY);
+    if (st === 'light' || st === 'dark' || st === 'auto') themeMode = st;
+  } catch (e) {}
+  function systemDark() { return !!(mql && mql.matches); }
+  function resolvedTheme() { return themeMode === 'auto' ? (systemDark() ? 'dark' : 'light') : themeMode; }
+  function modeLabel() {
+    if (themeMode === 'auto') return '跟随系统';
+    return themeMode === 'dark' ? '深色' : '浅色';
   }
-  var saved = null;
-  try { saved = localStorage.getItem('aurora_theme'); } catch (e) {}
-  if (!saved) {
-    saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    html.setAttribute('data-theme', saved);
+  function paintTheme() {
+    var t = resolvedTheme();
+    html.setAttribute('data-theme', t);
+    var b = document.getElementById('themeBtn');
+    if (b) {
+      b.title = '主题：' + modeLabel() + '（当前' + (t === 'dark' ? '深色' : '浅色') + '）· 点击切换';
+      b.setAttribute('aria-label', b.title);
+    }
+  }
+  function showThemeTip(text) {
+    var tip = document.getElementById('themeTip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'themeTip';
+      tip.className = 'theme-tip';
+      document.body.appendChild(tip);
+    }
+    tip.textContent = text;
+    tip.classList.add('show');
+    clearTimeout(tip._t);
+    tip._t = setTimeout(function () { tip.classList.remove('show'); }, 1400);
+  }
+  function setThemeMode(m) {
+    themeMode = m;
+    try { localStorage.setItem(THEME_KEY, m); } catch (e) {}
+    paintTheme();
+    showThemeTip('主题：' + modeLabel());
   }
   var themeBtn = document.getElementById('themeBtn');
   if (themeBtn) {
     themeBtn.addEventListener('click', function () {
-      applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      setThemeMode(themeMode === 'auto' ? 'light' : (themeMode === 'light' ? 'dark' : 'auto'));
     });
   }
+  if (mql) {
+    var onSys = function () { if (themeMode === 'auto') paintTheme(); };
+    if (mql.addEventListener) mql.addEventListener('change', onSys);
+    else if (mql.addListener) mql.addListener(onSys);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key !== THEME_KEY) return;
+    var v = e.newValue;
+    if (v !== 'light' && v !== 'dark' && v !== 'auto') v = 'auto';
+    themeMode = v;
+    paintTheme();
+  });
+  paintTheme();
 
   /* ---------- 导航滚动 / 移动菜单 ---------- */
   var nav = document.getElementById('nav');

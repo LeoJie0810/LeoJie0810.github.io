@@ -119,6 +119,14 @@ html[data-theme="dark"] .icon-btn .ico-moon{display:none}
 html[data-theme="dark"] .icon-btn .ico-sun{display:block}
 .menu-toggle{display:none}
 
+.theme-tip{
+  position:fixed;top:calc(var(--nav-h) + 12px);right:22px;z-index:80;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;
+  padding:7px 12px;font-size:12.5px;box-shadow:var(--shadow);
+  opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s;
+}
+.theme-tip.show{opacity:1;transform:none}
+
 /* ================= Hero ================= */
 .hero{
   position:relative;min-height:min(86vh,720px);padding:calc(var(--nav-h) + 40px) 24px 90px;

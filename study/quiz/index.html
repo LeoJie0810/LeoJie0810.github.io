@@ -6,6 +6,9 @@
 <title>毛概刷题 · 2023版《概论》</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
+<script>
+(function(){try{var t=localStorage.getItem('aurora_theme');var d=t==='dark'||((!t||t==='auto')&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();
+</script>
 <style>
 :root{
   --bg:#f7f5f1;
@@ -58,6 +61,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:16p
   padding:8px 12px;border-radius:9px;font-size:12.5px;cursor:pointer;transition:.18s;
 }
 .themebtn:hover{color:var(--ink);border-color:var(--accent)}
+a.themebtn{text-decoration:none;display:inline-flex;align-items:center;line-height:1}
 .head-actions{display:flex;gap:8px;align-items:center;flex:none}
 .acc-on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
 .modal{position:fixed;inset:0;background:rgba(20,18,16,.5);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
@@ -245,8 +249,9 @@ footer a{color:var(--sub)}
       <p>2023 版《概论》知识点与练习题 · 共 <span id="totalCount">—</span> 题</p>
     </div>
     <div class="head-actions">
+      <a class="themebtn" id="backStudy" href="/study/">← Study</a>
       <button class="themebtn" id="accBtn">登录同步</button>
-      <button class="themebtn" id="themeBtn">夜间模式</button>
+      <button class="themebtn" id="themeBtn">主题：跟随系统</button>
     </div>
   </header>
 
@@ -314,7 +319,6 @@ footer a{color:var(--sub)}
   var QTYPE_LABEL = {single:"单选题", multiple:"多选题", short:"简答题"};
 
   var LS_WRONG = "mg_wrong_v1";
-  var LS_THEME = "mg_theme_v1";
   var LS_SESSION = "mg_session_v1";
 
   var wrongSet = new Set();
@@ -511,18 +515,46 @@ footer a{color:var(--sub)}
   bindAuth();
 
 
-  /* ---------- 主题 ---------- */
-  function applyTheme(t){
-    document.documentElement.setAttribute("data-theme", t);
-    el.themeBtn.textContent = t === "dark" ? "日间模式" : "夜间模式";
-    try { localStorage.setItem(LS_THEME, t); } catch(e){}
+  /* ---------- 主题（和博客共用 aurora_theme） ---------- */
+  var THEME_KEY = "aurora_theme";
+  var themeMql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var themeMode = "auto";
+  try {
+    var tv = localStorage.getItem(THEME_KEY);
+    if (tv === "light" || tv === "dark" || tv === "auto") themeMode = tv;
+  } catch(e){}
+  function themeResolved(){
+    return themeMode === "auto" ? ((themeMql && themeMql.matches) ? "dark" : "light") : themeMode;
   }
-  var savedTheme = "light";
-  try { savedTheme = localStorage.getItem(LS_THEME) || "light"; } catch(e){}
-  if (!savedTheme) savedTheme = "light";
-  applyTheme(savedTheme);
+  function themeModeText(){
+    return themeMode === "auto" ? "跟随系统" : (themeMode === "dark" ? "深色" : "浅色");
+  }
+  function applyTheme(){
+    var t = themeResolved();
+    document.documentElement.setAttribute("data-theme", t);
+    el.themeBtn.textContent = "主题：" + themeModeText();
+    el.themeBtn.title = "当前" + (t === "dark" ? "深色" : "浅色") + "，点击切换";
+  }
+  function setThemeMode(m){
+    themeMode = m;
+    try { localStorage.setItem(THEME_KEY, m); } catch(e){}
+    applyTheme();
+  }
+  applyTheme();
+  if (themeMql){
+    var onSysTheme = function(){ if (themeMode === "auto") applyTheme(); };
+    if (themeMql.addEventListener) themeMql.addEventListener("change", onSysTheme);
+    else if (themeMql.addListener) themeMql.addListener(onSysTheme);
+  }
+  window.addEventListener("storage", function(e){
+    if (e.key !== THEME_KEY) return;
+    var v = e.newValue;
+    if (v !== "light" && v !== "dark" && v !== "auto") v = "auto";
+    themeMode = v;
+    applyTheme();
+  });
   el.themeBtn.addEventListener("click", function(){
-    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    setThemeMode(themeMode === "auto" ? "light" : (themeMode === "light" ? "dark" : "auto"));
   });
 
   /* ---------- Tab ---------- */
