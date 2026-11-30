@@ -1,0 +1,89 @@
+/* ============================================
+   Leo's Blog · 全站账号（导航按钮 + 登录弹窗）
+   变量名统一用 --la-*，同时兼容主题页与 /quiz/ 页
+   ============================================ */
+
+.auth-btn{
+  display:flex;align-items:center;gap:7px;
+  height:36px;padding:0 13px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink-2);
+  border-radius:999px;cursor:pointer;font-size:13.5px;
+  transition:all .18s ease;max-width:170px;
+}
+.auth-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.auth-btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+.auth-btn .auth-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:108px}
+.auth-btn svg{flex:0 0 auto}
+body.is-home .nav:not(.scrolled) .auth-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff}
+body.is-home .nav:not(.scrolled) .auth-btn:hover{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.5)}
+
+@media (max-width:720px){
+  .auth-btn{padding:0;width:36px;justify-content:center}
+  .auth-btn .auth-name{display:none}
+}
+
+/* 弹窗 */
+.la-mask{
+  --la-bg:var(--surface,var(--card,#fff));
+  --la-soft:var(--surface-2,var(--bg2,#f3f4f6));
+  --la-ink:var(--ink,#1d1d1f);
+  --la-sub:var(--sub,#6b7280);
+  --la-line:var(--line,rgba(15,20,25,.09));
+  --la-line2:var(--line-strong,rgba(15,20,25,.16));
+  --la-accent:var(--accent,#2563eb);
+  --la-accent2:var(--accent-2,#0891b2);
+  --la-err:#d14343;
+  --la-ok:var(--ok,#1f7a4d);
+  position:fixed;inset:0;z-index:200;
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+  background:rgba(6,12,20,.46);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+.la-mask.show{display:flex}
+.la-card{
+  position:relative;width:100%;max-width:392px;
+  padding:26px 26px 20px;
+  background:var(--la-bg);color:var(--la-ink);
+  border:1px solid var(--la-line);border-radius:18px;
+  box-shadow:0 24px 60px rgba(8,14,22,.28);
+  animation:laIn .18s ease both;
+}
+@keyframes laIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.la-x{
+  position:absolute;top:12px;right:12px;width:28px;height:28px;
+  border:0;background:transparent;color:var(--la-sub);font-size:20px;line-height:1;
+  cursor:pointer;border-radius:50%;
+}
+.la-x:hover{background:var(--la-soft);color:var(--la-ink)}
+.la-title{margin:2px 0 6px;font-size:18px;letter-spacing:-.01em;color:var(--la-ink)}
+.la-sub{margin:0 0 16px;font-size:13px;color:var(--la-sub);line-height:1.6}
+.la-input{
+  width:100%;margin-bottom:10px;padding:11px 13px;
+  border:1px solid var(--la-line2);border-radius:12px;
+  background:var(--la-soft);color:var(--la-ink);font-size:14.5px;font-family:inherit;
+  outline:none;transition:border-color .18s ease,background .18s ease;
+}
+.la-input:focus{border-color:var(--la-accent);background:var(--la-bg)}
+.la-actions{display:flex;gap:8px;margin-top:12px}
+.la-btn{
+  flex:1;padding:10px 14px;border:1px solid var(--la-line);border-radius:12px;
+  background:var(--la-bg);color:var(--la-ink);font-size:14px;cursor:pointer;
+  transition:all .16s ease;
+}
+.la-btn:hover{border-color:var(--la-line2)}
+.la-btn.la-primary{
+  border-color:transparent;background:linear-gradient(135deg,var(--la-accent),var(--la-accent2));
+  color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(37,99,235,.24);
+}
+.la-btn.la-primary:hover{filter:brightness(1.06)}
+.la-btn:disabled{opacity:.6;cursor:default}
+.la-switch{margin-top:12px;font-size:13px;color:var(--la-sub);text-align:center}
+.la-switch a{color:var(--la-accent);font-weight:600;cursor:pointer}
+.la-info{display:flex;flex-direction:column;gap:4px;padding:2px 0 4px}
+.la-info b{font-size:15px;word-break:break-all;color:var(--la-ink)}
+.la-info span{font-size:12.5px;color:var(--la-accent)}
+.la-msg{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--la-err)}
+.la-msg.ok{color:var(--la-ok)}
+.la-note{margin-top:12px;padding-top:12px;border-top:1px solid var(--la-line);font-size:12px;color:var(--la-sub)}

@@ -233,6 +233,7 @@ footer a{color:var(--sub)}
   .titleblock h1{font-size:21px}
 }
 </style>
+<link rel="stylesheet" href="/css/auth.css">
 </head>
 <body>
 <div class="wrap">
@@ -297,37 +298,11 @@ footer a{color:var(--sub)}
   </section>
 
   <footer>
-    题库来源：2023 版《概论》各章知识点及练习题<br>
-    <a href="/">← 返回博客首页</a>
+    题库来源：2023 版《概论》各章知识点及练习题
   </footer>
 </div>
 
-<div class="modal" id="accModal">
-  <div class="modal-card">
-    <h3 id="accTitle">登录以同步进度</h3>
-    <p class="msub" id="accSub">登录后，手机和电脑共用同一份答题进度与错题本</p>
-    <div id="accForm">
-      <input type="email" id="accEmail" placeholder="邮箱" autocomplete="username">
-      <input type="password" id="accPwd" placeholder="密码（至少 6 位）" autocomplete="current-password">
-      <div class="modal-actions">
-        <button id="accClose">取消</button>
-        <button class="primary" id="accSubmit">登录</button>
-      </div>
-      <div class="switch-line" id="accSwitch">没有账号？<a id="accToggle">注册一个</a></div>
-    </div>
-    <div id="accProfile" style="display:none">
-      <div class="acc-info"><b id="accMail">—</b><span id="accSync">已同步</span></div>
-      <div class="modal-actions">
-        <button id="accClose2">关闭</button>
-        <button id="accLogout">退出登录</button>
-      </div>
-    </div>
-    <div class="modal-msg" id="accMsg"></div>
-    <div class="sync-state" id="accHint">未登录时进度只保存在本机浏览器</div>
-  </div>
-</div>
-
-<script src="supabase.min.js"></script>
+<script src="/js/auth.js"></script>
 <script>
 (function(){
   "use strict";
@@ -378,39 +353,17 @@ footer a{color:var(--sub)}
     themeBtn: document.getElementById("themeBtn")
   };
 
-  /* ================= 云端同步（Supabase） ================= */
-  var SB_URL = "https://cegvxzdfzgdybrcxdvcp.supabase.co";
-  var SB_KEY = "sb_publishable_zjmcaxE9kvZcGJNPg3aQFA_NVryt9TB";
+  /* ================= 云端同步（账号沿用博客全站登录） ================= */
   var SB_TABLE = "quiz_progress";
 
   var sb = null;
   var sbUser = null;
   var syncTimer = null;
   var syncBusy = false;
-  var authPending = false;
-  var authMode = "signin";
-
-  function initSupabase(){
-    if (typeof window.supabase === "undefined" || !window.supabase.createClient) return null;
-    try {
-      return window.supabase.createClient(SB_URL, SB_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-      });
-    } catch(e){ return null; }
-  }
-
-  function uiMsg(text, ok){
-    var m = document.getElementById("accMsg");
-    if (!m) return;
-    m.textContent = text || "";
-    m.className = "modal-msg" + (ok ? " ok" : "");
-  }
+  var authPending = true;
 
   function setSyncText(t){
-    var s = document.getElementById("accSync");
-    if (s) s.textContent = t;
-    var h = document.getElementById("accHint");
-    if (h) h.textContent = sbUser ? "云端已保存，换设备登录即可接着答" : "未登录时进度只保存在本机浏览器";
+    if (window.LeoAuth && window.LeoAuth.setStatus) window.LeoAuth.setStatus(t);
   }
 
   function refreshAccBtn(){
@@ -418,9 +371,11 @@ footer a{color:var(--sub)}
     if (!b) return;
     if (sbUser){
       b.textContent = (sbUser.email || "已登录").split("@")[0] + " · 已同步";
+      b.title = "已登录，点击查看账号";
       b.classList.add("acc-on");
     } else {
       b.textContent = "登录同步";
+      b.title = "登录后进度与错题本跨设备同步";
       b.classList.remove("acc-on");
     }
   }
@@ -495,109 +450,9 @@ footer a{color:var(--sub)}
     if (!sb || !sbUser){ cb(null); return; }
     sb.from(SB_TABLE).select("data").eq("user_id", sbUser.id).maybeSingle()
       .then(function(res){
-        if (res && res.error){ uiMsg("读取云端进度失败：" + res.error.message); cb(null); return; }
+        if (res && res.error){ setSyncText("读取云端失败"); cb(null); return; }
         cb(res && res.data ? res.data.data : null);
       }).catch(function(){ cb(null); });
-  }
-
-  function errText(msg){
-    var m = msg || "";
-    if (/Invalid login credentials/i.test(m)) return "邮箱或密码不正确";
-    if (/already registered/i.test(m)) return "该邮箱已注册，请直接登录";
-    if (/at least 6 characters/i.test(m)) return "密码至少需要 6 位";
-    if (/Email not confirmed/i.test(m)) return "邮箱还没验证：到 Supabase 关闭 Confirm email 后再试";
-    if (/Invalid email/i.test(m)) return "邮箱格式不对";
-    if (/rate limit/i.test(m)) return "尝试太频繁，等几分钟再试";
-    return m;
-  }
-
-  function showForm(){
-    var f = document.getElementById("accForm"), p = document.getElementById("accProfile");
-    if (f) f.style.display = "block";
-    if (p) p.style.display = "none";
-  }
-
-  function showProfile(){
-    var f = document.getElementById("accForm"), p = document.getElementById("accProfile");
-    if (f) f.style.display = "none";
-    if (p) p.style.display = "block";
-    var mail = document.getElementById("accMail");
-    if (mail) mail.textContent = sbUser ? sbUser.email : "—";
-    setSyncText("正在同步…");
-  }
-
-  function afterLogin(user){
-    sbUser = user;
-    refreshAccBtn();
-    showProfile();
-    fetchCloud(function(cloud){ applyCloud(cloud); });
-  }
-
-  function doAuth(){
-    if (!sb){ uiMsg("同步服务没加载上，刷新页面再试"); return; }
-    var email = (document.getElementById("accEmail").value || "").trim();
-    var pwd = document.getElementById("accPwd").value || "";
-    if (!email || !pwd){ uiMsg("邮箱和密码都要填"); return; }
-    var btn = document.getElementById("accSubmit");
-    btn.disabled = true;
-    uiMsg(authMode === "signup" ? "正在注册…" : "正在登录…", true);
-    var req = authMode === "signup"
-      ? sb.auth.signUp({ email: email, password: pwd })
-      : sb.auth.signInWithPassword({ email: email, password: pwd });
-    req.then(function(res){
-      btn.disabled = false;
-      if (res && res.error){ uiMsg(errText(res.error.message)); return; }
-      var user = res && res.data && (res.data.user || (res.data.session && res.data.session.user));
-      if (authMode === "signup" && !(res.data && res.data.session)){
-        uiMsg("注册成功，但邮箱验证还开着：请到 Supabase 关闭 Confirm email 后再登录", true);
-        authMode = "signin";
-        syncAuthLabels();
-        return;
-      }
-      uiMsg("");
-      if (user) afterLogin(user);
-    }).catch(function(e){
-      btn.disabled = false;
-      uiMsg("网络异常：" + (e && e.message ? e.message : "请重试"));
-    });
-  }
-
-  function syncAuthLabels(){
-    var t = document.getElementById("accTitle");
-    var s = document.getElementById("accSub");
-    var b = document.getElementById("accSubmit");
-    var sw = document.getElementById("accSwitch");
-    if (authMode === "signup"){
-      if (t) t.textContent = "注册账号";
-      if (s) s.textContent = "注册后答题进度会存到云端，换设备登录即可继续";
-      if (b) b.textContent = "注册";
-    } else {
-      if (t) t.textContent = "登录以同步进度";
-      if (s) s.textContent = "登录后，手机和电脑共用同一份答题进度与错题本";
-      if (b) b.textContent = "登录";
-    }
-    if (sw) sw.innerHTML = authMode === "signup"
-      ? '已有账号？<a id="accToggle">直接登录</a>'
-      : '没有账号？<a id="accToggle">注册一个</a>';
-    var tg = document.getElementById("accToggle");
-    if (tg) tg.addEventListener("click", function(){
-      authMode = authMode === "signup" ? "signin" : "signup";
-      uiMsg("");
-      syncAuthLabels();
-    });
-  }
-
-  function openModal(){
-    var m = document.getElementById("accModal");
-    if (!m) return;
-    m.classList.add("show");
-    uiMsg("");
-    if (sbUser) showProfile(); else showForm();
-  }
-
-  function closeModal(){
-    var m = document.getElementById("accModal");
-    if (m) m.classList.remove("show");
   }
 
   function ensureStarted(){
@@ -606,71 +461,53 @@ footer a{color:var(--sub)}
     start();
   }
 
-  sb = initSupabase();
-  if (sb){
-    authPending = true;
-    sb.auth.getSession().then(function(res){
-      var s = res && res.data && res.data.session;
-      authPending = false;
-      if (s && s.user){
-        sbUser = s.user;
-        refreshAccBtn();
-        fetchCloud(function(cloud){
-          applyCloud(cloud);
-          ensureStarted();
-        });
-      } else {
-        ensureStarted();
-      }
-    }).catch(function(){
+  /* 账号状态由博客全站登录模块（/js/auth.js）统一管理 */
+  function bindAuth(){
+    var btn = document.getElementById("accBtn");
+    refreshAccBtn();
+
+    if (!window.LeoAuth){
+      if (btn) btn.title = "账号模块没加载上，刷新页面再试";
       authPending = false;
       ensureStarted();
-    });
-    sb.auth.onAuthStateChange(function(evt, session){
-      if (session && session.user){
-        var need = !sbUser || sbUser.id !== session.user.id;
-        sbUser = session.user;
-        refreshAccBtn();
+      return;
+    }
+
+    if (btn){
+      btn.addEventListener("click", function(){
+        if (sbUser) setSyncText("已同步");
+        window.LeoAuth.open();
+      });
+    }
+
+    window.LeoAuth.onChange(function(user){
+      var need = !sbUser || (user && user.id !== sbUser.id);
+      sbUser = user || null;
+      sb = window.LeoAuth.client();
+      refreshAccBtn();
+      if (sbUser){
+        authPending = false;
         if (need){
-          fetchCloud(function(cloud){
-            applyCloud(cloud);
-            ensureStarted();
-          });
+          fetchCloud(function(cloud){ applyCloud(cloud); ensureStarted(); });
+        } else {
+          ensureStarted();
         }
+      } else {
+        authPending = false;
+        ensureStarted();
       }
     });
-  } else {
-    var accB = document.getElementById("accBtn");
-    if (accB){ accB.textContent = "同步不可用"; accB.title = "supabase.min.js 未加载"; }
+
+    window.LeoAuth.ready();
+
+    /* 兜底：账号服务长时间没回应也能正常开题 */
+    setTimeout(function(){
+      if (authPending){ authPending = false; ensureStarted(); }
+    }, 4500);
   }
 
-  (function bindAccountUI(){
-    var btn = document.getElementById("accBtn");
-    if (btn) btn.addEventListener("click", openModal);
-    var c1 = document.getElementById("accClose");
-    if (c1) c1.addEventListener("click", closeModal);
-    var c2 = document.getElementById("accClose2");
-    if (c2) c2.addEventListener("click", closeModal);
-    var sub = document.getElementById("accSubmit");
-    if (sub) sub.addEventListener("click", doAuth);
-    var pwd = document.getElementById("accPwd");
-    if (pwd) pwd.addEventListener("keydown", function(e){ if (e.key === "Enter") doAuth(); });
-    var em = document.getElementById("accEmail");
-    if (em) em.addEventListener("keydown", function(e){ if (e.key === "Enter") document.getElementById("accPwd").focus(); });
-    var out = document.getElementById("accLogout");
-    if (out) out.addEventListener("click", function(){
-      if (!sb) return;
-      sb.auth.signOut().then(function(){
-        sbUser = null;
-        refreshAccBtn();
-        uiMsg("已退出登录，本机记录仍保留", true);
-        showForm();
-      });
-    });
-    var modal = document.getElementById("accModal");
-    if (modal) modal.addEventListener("click", function(e){ if (e.target === modal) closeModal(); });
-    syncAuthLabels();
-  })();
+  bindAuth();
+
 
   /* ---------- 主题 ---------- */
   function applyTheme(t){
