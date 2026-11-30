@@ -397,8 +397,6 @@ html[data-theme="dark"] .hero-mask{
 .dot{opacity:.5}
 
 /* ================= 小工具 ================= */
-/* 看板娘：画布底部有透明留白，整体下沉让脚踩在页面底边 */
-#live2d-widget{bottom:-100px!important}
 .to-top{
   position:fixed;right:176px;bottom:28px;width:42px;height:42px;border-radius:50%;
   border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer;
