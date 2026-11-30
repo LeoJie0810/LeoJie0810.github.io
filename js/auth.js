@@ -54,10 +54,12 @@
       if (!ok || !window.supabase || !window.supabase.createClient) return null;
       try {
         client = window.supabase.createClient(SB_URL, SB_KEY, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
         });
       } catch(e){ client = null; }
       if (!client) return null;
+
+      handleReturnUrl();
 
       client.auth.onAuthStateChange(function(evt, session){
         var u = (session && session.user) || null;
@@ -66,6 +68,11 @@
         refreshNav();
         refreshModal();
         emit();
+        if (u && pendingVerifyNotice){
+          pendingVerifyNotice = false;
+          cleanUrl();
+          notice("邮箱验证成功，已自动登录");
+        }
       });
 
       return client.auth.getSession().then(function(res){
@@ -88,6 +95,56 @@
     for (var i = 0; i < listeners.length; i++){
       try { listeners[i](currentUser, currentSession); } catch(e){}
     }
+  }
+
+  /* ---------- 轻提示 ---------- */
+  function notice(text){
+    if (!text) return;
+    var t = document.getElementById("laToast");
+    if (!t){
+      t = document.createElement("div");
+      t.id = "laToast";
+      t.className = "la-toast";
+      document.body.appendChild(t);
+    }
+    t.textContent = text;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function(){ t.classList.remove("show"); }, 4200);
+  }
+
+  /* ---------- 处理邮件验证回跳的地址 ---------- */
+  var pendingVerifyNotice = false;
+
+  function handleReturnUrl(){
+    var hash = (location.hash || "").replace(/^#/, "");
+    var query = (location.search || "").replace(/^\?/, "");
+    var raw = hash || query;
+    if (!raw) return;
+    var params;
+    try { params = new URLSearchParams(raw); } catch(e){ return; }
+
+    var err = params.get("error_code") || params.get("error");
+    if (err){
+      var desc = params.get("error_description") || "";
+      var txt = "邮箱验证失败";
+      if (/expired/i.test(err) || /expired/i.test(desc)) txt = "验证链接已过期，请重新注册或重新发送验证邮件";
+      else if (/access_denied/i.test(err)) txt = "验证链接已失效，请重新发送验证邮件";
+      notice(txt);
+      cleanUrl();
+      return;
+    }
+    if (params.get("access_token") || params.get("code")){
+      pendingVerifyNotice = true;
+    }
+  }
+
+  function cleanUrl(){
+    try { history.replaceState({}, document.title, location.pathname); } catch(e){}
+  }
+
+  function redirectTo(){
+    return location.origin + "/?email_confirmed=1";
   }
 
   /* ---------- 顶部导航的登录按钮 ---------- */
@@ -120,6 +177,7 @@
         '<div id="laForm">' +
           '<input class="la-input" type="email" id="laEmail" placeholder="邮箱" autocomplete="username">' +
           '<input class="la-input" type="password" id="laPwd" placeholder="密码（至少 6 位）" autocomplete="current-password">' +
+          '<input class="la-input" type="password" id="laPwd2" placeholder="再次输入密码" autocomplete="new-password" style="display:none">' +
           '<div class="la-actions"><button class="la-btn" id="laCancel">取消</button><button class="la-btn la-primary" id="laSubmit">登录</button></div>' +
           '<div class="la-switch" id="laSwitch">没有账号？<a id="laToggle">注册一个</a></div>' +
         '</div>' +
@@ -128,6 +186,7 @@
           '<div class="la-actions"><button class="la-btn" id="laClose2">关闭</button><button class="la-btn" id="laLogout">退出登录</button></div>' +
         '</div>' +
         '<div class="la-msg" id="laMsg"></div>' +
+        '<div class="la-resend" id="laResend" hidden><a id="laResendLink">没收到邮件？重新发送验证邮件</a></div>' +
         '<div class="la-note">账号全站通用，登录一次即可在博客其他功能里使用。</div>' +
       '</div>';
     document.body.appendChild(mask);
@@ -136,6 +195,7 @@
       mask: mask,
       email: mask.querySelector("#laEmail"),
       pwd: mask.querySelector("#laPwd"),
+      pwd2: mask.querySelector("#laPwd2"),
       submit: mask.querySelector("#laSubmit"),
       msg: mask.querySelector("#laMsg"),
       form: mask.querySelector("#laForm"),
@@ -157,8 +217,22 @@
 
     el.submit.addEventListener("click", function(){ doAuth(el); });
     el.pwd.addEventListener("keydown", function(e){ if (e.key === "Enter") doAuth(el); });
+    el.pwd2.addEventListener("keydown", function(e){ if (e.key === "Enter") doAuth(el); });
     el.email.addEventListener("keydown", function(e){
       if (e.key === "Enter") el.pwd.focus();
+    });
+
+    mask.querySelector("#laResendLink").addEventListener("click", function(){
+      if (!client || !lastSignupEmail) return;
+      msg("正在重发…", true);
+      client.auth.resend({
+        type: "signup",
+        email: lastSignupEmail,
+        options: { emailRedirectTo: redirectTo() }
+      }).then(function(res){
+        if (res && res.error){ msg(errText(res.error.message)); return; }
+        msg("验证邮件已重新发送到 " + lastSignupEmail, true);
+      }).catch(function(){ msg("发送失败，稍后再试"); });
     });
 
     mask.querySelector("#laLogout").addEventListener("click", function(){
@@ -186,10 +260,12 @@
     var s = document.getElementById("laSub");
     var b = document.getElementById("laSubmit");
     var sw = document.getElementById("laSwitch");
+    var p2 = document.getElementById("laPwd2");
     if (!t) return;
+    if (p2) p2.style.display = mode === "signup" ? "" : "none";
     if (mode === "signup"){
       t.textContent = "注册账号";
-      s.textContent = "一个账号可用于本站所有需要登录的功能";
+      s.textContent = "注册后会往邮箱发一封验证邮件，点里面的链接完成验证";
       b.textContent = "注册";
       sw.innerHTML = '已有账号？<a id="laToggle">直接登录</a>';
     } else {
@@ -197,6 +273,7 @@
       s.textContent = "登录后，本站的进度与设置会在各个设备之间同步";
       b.textContent = "登录";
       sw.innerHTML = '没有账号？<a id="laToggle">注册一个</a>';
+      hideResend();
     }
     var tg = document.getElementById("laToggle");
     if (tg){
@@ -207,6 +284,17 @@
       });
     }
   }
+
+  function hideResend(){
+    var r = document.getElementById("laResend");
+    if (r) r.hidden = true;
+  }
+
+  function showResend(){
+    var r = document.getElementById("laResend");
+    if (r) r.hidden = false;
+  }
+
 
   function showForm(){
     var f = document.getElementById("laForm");
@@ -235,7 +323,7 @@
     if (/Invalid login credentials/i.test(x)) return "邮箱或密码不正确";
     if (/already registered/i.test(x)) return "该邮箱已注册，请直接登录";
     if (/at least 6 characters/i.test(x)) return "密码至少需要 6 位";
-    if (/Email not confirmed/i.test(x)) return "邮箱还没验证，暂时无法登录";
+    if (/Email not confirmed/i.test(x)) return "这个邮箱还没验证，先去收件箱点验证链接（没收到可以重发）";
     if (/Invalid email/i.test(x)) return "邮箱格式不对";
     if (/rate limit/i.test(x)) return "尝试太频繁，等几分钟再试";
     if (/Failed to fetch|NetworkError/i.test(x)) return "网络连不上，检查网络后重试";
@@ -250,24 +338,40 @@
     }
     var email = (el.email.value || "").trim();
     var pwd = el.pwd.value || "";
+    var pwd2 = el.pwd2.value || "";
     if (!email || !pwd){ msg("邮箱和密码都要填"); return; }
-    if (mode === "signup" && pwd.length < 6){ msg("密码至少需要 6 位"); return; }
+    if (mode === "signup"){
+      if (pwd.length < 6){ msg("密码至少需要 6 位"); return; }
+      if (!pwd2){ msg("请再输入一次密码"); el.pwd2.focus(); return; }
+      if (pwd !== pwd2){ msg("两次输入的密码不一致"); el.pwd2.focus(); return; }
+    }
     el.submit.disabled = true;
     msg(mode === "signup" ? "正在注册…" : "正在登录…", true);
+
     var req = mode === "signup"
-      ? client.auth.signUp({ email: email, password: pwd })
+      ? client.auth.signUp({ email: email, password: pwd, options: { emailRedirectTo: redirectTo() } })
       : client.auth.signInWithPassword({ email: email, password: pwd });
+
     req.then(function(res){
       el.submit.disabled = false;
-      if (res && res.error){ msg(errText(res.error.message)); return; }
-      var data = (res && res.data) || {};
-      var user = data.user || (data.session && data.session.user);
-      if (mode === "signup" && !data.session){
-        msg("注册成功，但邮箱验证还开着，请关闭 Confirm email 后再登录", true);
-        mode = "signin";
-        labels();
+      if (res && res.error){
+        msg(errText(res.error.message));
+        if (/already registered|Email not confirmed/i.test(res.error.message || "")) showResendFor(email);
         return;
       }
+      var data = (res && res.data) || {};
+      var user = data.user || (data.session && data.session.user);
+
+      /* 开了邮箱验证：signUp 不会直接给 session，等用户点邮件里的链接 */
+      if (mode === "signup" && !data.session){
+        lastSignupEmail = email;
+        msg("验证邮件已发送到 " + email + "，点邮件里的链接完成验证后会自动登录", true);
+        mode = "signin";
+        labels();
+        showResend();
+        return;
+      }
+
       msg("");
       currentUser = user || currentUser;
       currentSession = data.session || currentSession;
@@ -279,6 +383,15 @@
       msg("网络异常：" + (e && e.message ? e.message : "请重试"));
     });
   }
+
+  var lastSignupEmail = "";
+
+  function showResendFor(email){
+    if (!email) return;
+    lastSignupEmail = email;
+    showResend();
+  }
+
 
   /* ---------- 公开接口 ---------- */
   var api = {

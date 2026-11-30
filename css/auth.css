@@ -86,4 +86,20 @@ body.is-home .nav:not(.scrolled) .auth-btn:hover{background:rgba(255,255,255,.24
 .la-info span{font-size:12.5px;color:var(--la-accent)}
 .la-msg{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--la-err)}
 .la-msg.ok{color:var(--la-ok)}
+.la-resend{margin-top:2px;font-size:12.5px;text-align:center}
+.la-resend a{color:var(--la-accent);cursor:pointer;font-weight:600}
 .la-note{margin-top:12px;padding-top:12px;border-top:1px solid var(--la-line);font-size:12px;color:var(--la-sub)}
+
+/* 顶部轻提示 */
+.la-toast{
+  position:fixed;left:50%;top:84px;transform:translate(-50%,-12px);
+  z-index:210;max-width:min(88vw,420px);
+  padding:11px 16px;border-radius:999px;
+  background:rgba(17,24,34,.94);color:#fff;font-size:13px;line-height:1.5;
+  box-shadow:0 14px 36px rgba(6,12,20,.28);
+  opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;
+}
+.la-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:600px){
+  .la-toast{top:auto;bottom:26px;max-width:86vw}
+}
