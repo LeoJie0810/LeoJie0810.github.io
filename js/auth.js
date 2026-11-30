@@ -186,8 +186,8 @@
           '<div class="la-actions"><button class="la-btn" id="laClose2">关闭</button><button class="la-btn" id="laLogout">退出登录</button></div>' +
         '</div>' +
         '<div id="laVerify" hidden>' +
-          '<p class="la-sub">验证对象：<b id="laVerifyMail">—</b>。把邮件里的验证码填在下面；没收到就点下面的重新发送。</p>' +
-          '<input class="la-input" type="text" id="laCode" inputmode="numeric" maxlength="10" placeholder="邮箱验证码" autocomplete="one-time-code">' +
+          '<p class="la-sub">验证对象：<b id="laVerifyMail">—</b>。把邮件里的 8 位验证码填在下面；没收到就点下面的重新发送。</p>' +
+          '<input class="la-input" type="text" id="laCode" inputmode="numeric" maxlength="8" placeholder="8 位验证码" autocomplete="one-time-code">' +
           '<div class="la-actions"><button class="la-btn" id="laVerifyBack">返回登录</button><button class="la-btn la-primary" id="laVerifyBtn">验证并登录</button></div>' +
         '</div>' +
         '<div class="la-msg" id="laMsg"></div>' +
@@ -232,7 +232,7 @@
     mask.querySelector("#laVerifyBtn").addEventListener("click", doVerify);
     el.code.addEventListener("keydown", function(e){ if (e.key === "Enter") doVerify(); });
     el.code.addEventListener("input", function(){
-      el.code.value = el.code.value.replace(/\D/g, "").slice(0, 10);
+      el.code.value = el.code.value.replace(/\D/g, "").slice(0, 8);
     });
     mask.querySelector("#laVerifyBack").addEventListener("click", function(){
       msg("");
@@ -285,7 +285,7 @@
     if (p2) p2.style.display = mode === "signup" ? "" : "none";
     if (mode === "signup"){
       t.textContent = "注册账号";
-      s.textContent = "注册后会往邮箱发验证码，填进来就能完成验证";
+      s.textContent = "注册后会往邮箱发 8 位验证码，填进来就能完成验证";
       b.textContent = "注册";
       sw.innerHTML = '已有账号？<a id="laToggle">直接登录</a>';
     } else {
@@ -350,7 +350,7 @@
     var t = document.getElementById("laTitle");
     if (t) t.textContent = "验证邮箱";
     var sub = document.getElementById("laSub");
-    if (sub) sub.textContent = "填邮件里的验证码就能完成验证，点邮件里的链接也可以";
+    if (sub) sub.textContent = "填邮件里的 8 位验证码就能完成验证，点邮件里的链接也可以";
     var code = document.getElementById("laCode");
     if (code){ code.value = ""; setTimeout(function(){ try { code.focus(); } catch(e){} }, 120); }
   }
@@ -360,7 +360,7 @@
     var codeEl = document.getElementById("laCode");
     var token = (codeEl.value || "").replace(/\s/g, "");
     if (!verifyEmail){ msg("请先填写要验证的邮箱"); showForm(); return; }
-    if (!/^\d{6,10}$/.test(token)){ msg("验证码不对，检查一下再填"); return; }
+    if (!/^\d{8}$/.test(token)){ msg("验证码是 8 位数字"); return; }
     var btn = document.getElementById("laVerifyBtn");
     btn.disabled = true;
     msg("正在验证…", true);
