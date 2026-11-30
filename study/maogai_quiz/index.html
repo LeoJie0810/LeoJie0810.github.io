@@ -63,7 +63,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:16p
 .themebtn:hover{color:var(--ink);border-color:var(--accent)}
 a.themebtn{text-decoration:none;display:inline-flex;align-items:center;line-height:1}
 .head-actions{display:flex;gap:8px;align-items:center;flex:none}
-.acc-on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+.acc-on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .modal{position:fixed;inset:0;background:rgba(20,18,16,.5);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
 .modal.show{display:flex}
 .modal-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:370px;box-shadow:var(--shadow)}
@@ -376,8 +376,11 @@ footer a{color:var(--sub)}
     var b = document.getElementById("accBtn");
     if (!b) return;
     if (sbUser){
-      b.textContent = (sbUser.email || "已登录").split("@")[0] + " · 已同步";
-      b.title = "已登录，点击查看账号";
+      var p = (window.LeoAuth && window.LeoAuth.profile) ? window.LeoAuth.profile() : null;
+      var meta = sbUser.user_metadata || {};
+      var nick = (p && (p.nickname || p.username)) || meta.nickname || meta.username || (sbUser.email || "已登录").split("@")[0];
+      b.textContent = nick + " · 已同步";
+      b.title = (sbUser.email || "") + " · 点击查看账号";
       b.classList.add("acc-on");
     } else {
       b.textContent = "登录同步";
@@ -491,6 +494,9 @@ footer a{color:var(--sub)}
       sbUser = user || null;
       sb = window.LeoAuth.client();
       refreshAccBtn();
+      if (sbUser && window.LeoAuth.refreshProfile){
+        window.LeoAuth.refreshProfile().then(refreshAccBtn).catch(function(){});
+      }
       if (sbUser){
         authPending = false;
         if (need){
