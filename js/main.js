@@ -149,17 +149,37 @@
   var box = document.getElementById('aplayer-box');
   var cfg = window.AURORA || {};
   if (box && typeof APlayer !== 'undefined' && Array.isArray(window.MUSIC_PLAYLIST) && window.MUSIC_PLAYLIST.length) {
-    new APlayer({
+    var ap = new APlayer({
       container: box,
       fixed: true,
       theme: cfg.musicTheme || '#3b82f6',
       loop: 'all',
       order: 'list',
-      preload: 'metadata',
+      preload: 'auto',
       volume: cfg.volume || 0.6,
       listFolded: true,
       listMaxHeight: '320px',
       audio: window.MUSIC_PLAYLIST
     });
+
+    /* 进站预热：先缓存列表开头几首，播放时再顺带预取后面的下一首 */
+    var warmed = {};
+    function warm(i) {
+      var t = window.MUSIC_PLAYLIST[i];
+      if (!t || warmed[i]) return;
+      warmed[i] = true;
+      var a = new Audio();
+      a.preload = 'auto';
+      a.muted = true;
+      a.src = t.url;
+      try { a.load(); } catch (e) {}
+    }
+    warm(0); warm(1); warm(2);
+    if (ap && ap.on) {
+      ap.on('listswitch', function (e) {
+        var i = (e && typeof e.index === 'number') ? e.index : 0;
+        warm(i + 1); warm(i + 2);
+      });
+    }
   }
 })();

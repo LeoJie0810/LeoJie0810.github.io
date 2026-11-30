@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study · 私人学习空间</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+  :root{
+    --bg:#f7f5f1; --bg2:#efebe4; --card:#ffffff; --ink:#1d1d1f; --sub:#706f6b;
+    --line:#e6e1d9; --accent:#b4552d; --accent2:#d98352;
+    --shadow:0 10px 30px rgba(60,45,30,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141210; --bg2:#1c1916; --card:#1f1c18; --ink:#f0ece5; --sub:#a29a8e;
+      --line:#2f2a24; --accent:#e08a5f; --accent2:#c96f43;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%, var(--bg2), var(--bg));
+    color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    display:flex;flex-direction:column;align-items:center;padding:56px 18px 64px;
+  }
+  .wrap{width:100%;max-width:860px}
+  .eyebrow{font-size:11px;letter-spacing:.32em;color:var(--sub);margin:0 0 12px}
+  h1{font-size:34px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+  .sub{margin:0 0 34px;color:var(--sub);font-size:14.5px;line-height:1.7}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .card{
+    position:relative;display:flex;flex-direction:column;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;
+    text-decoration:none;color:inherit;box-shadow:var(--shadow);
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  a.card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 16px 34px rgba(60,45,30,.12)}
+  .tag{font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:700}
+  .title{font-size:19px;font-weight:700;margin:2px 0 0}
+  .desc{font-size:13px;color:var(--sub);line-height:1.65;margin:0}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--sub)}
+  .meta span{padding:3px 9px;border:1px solid var(--line);border-radius:999px}
+  .go{margin-top:14px;font-size:13px;font-weight:600;color:var(--accent)}
+  .card.ghost{
+    background:transparent;border-style:dashed;box-shadow:none;justify-content:center;align-items:flex-start;
+    color:var(--sub);
+  }
+  .card.ghost .title{font-size:15px;color:var(--sub);font-weight:600}
+  .foot{margin-top:38px;font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="eyebrow">STUDY · PRIVATE</p>
+    <h1>学习空间</h1>
+    <p class="sub">自己用的工具箱，没挂在博客首页，也不对外列入口。</p>
+
+    <div class="grid">
+      <a class="card" href="/study/quiz/">
+        <span class="tag">QUIZ</span>
+        <h2 class="title">毛概刷题</h2>
+        <p class="desc">2023 版《概论》286 题，支持按题型、顺序 / 随机练习，错题本自动记录。</p>
+        <div class="meta"><span>286 题</span><span>顺序 / 随机</span><span>错题本</span></div>
+        <span class="go">进入刷题 →</span>
+      </a>
+
+      <div class="card ghost">
+        <span class="tag">SOON</span>
+        <h2 class="title">更多工具</h2>
+        <p class="desc">以后加在这里。</p>
+      </div>
+    </div>
+
+    <p class="foot">未公开页面 · 仅自己使用</p>
+  </div>
+</body>
+</html>
