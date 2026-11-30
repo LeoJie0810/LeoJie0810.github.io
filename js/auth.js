@@ -144,7 +144,7 @@
   }
 
   function redirectTo(){
-    return location.origin + "/?email_confirmed=1";
+    return location.origin + "/";
   }
 
   /* ---------- 顶部导航的登录按钮 ---------- */
