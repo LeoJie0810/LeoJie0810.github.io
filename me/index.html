@@ -175,9 +175,12 @@
         '</div>' +
         '<div class="pg-field"><label>昵称（最多 20 字）</label>' +
           '<input class="pg-input" id="pgNick" maxlength="20" value="' + esc(prof.nickname || "") + '" placeholder="别人看到的名字"></div>' +
+        '<div class="pg-field"><label>用户名（3-20 位字母、数字、下划线，全站唯一）</label>' +
+          '<input class="pg-input" id="pgUname" maxlength="20" value="' + esc(prof.username || "") + '" placeholder="username"></div>' +
+        '<div class="pg-hint">用户名是唯一标识，全站只能用一次；它也是你这个主页的地址 /me/?u=用户名，改了以后旧链接会失效。</div>' +
         '<div class="pg-field"><label>个性签名（最多 80 字）</label>' +
           '<textarea class="pg-textarea" id="pgBio" maxlength="80" placeholder="一句话介绍自己">' + esc(prof.bio || "") + '</textarea></div>' +
-        '<div class="pg-hint">用户名 @' + esc(prof.username || "") + ' 是唯一标识，暂不支持修改；它也是你这个主页的地址。</div>' +
+        '<div class="pg-hint">用户名是唯一标识，全站只能用一次。</div>' +
         '<div class="pg-actions"><button class="pg-btn" id="pgCancel">取消</button><button class="pg-btn primary" id="pgSave">保存</button></div>' +
         '<div class="pg-msg" id="pgMsg"></div>' +
       '</div>';
@@ -203,6 +206,8 @@
     document.getElementById("pgSave").addEventListener("click", function(){
       var nick = (document.getElementById("pgNick").value || "").trim();
       var bio = (document.getElementById("pgBio").value || "").trim();
+      var uname = (document.getElementById("pgUname").value || "").trim();
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(uname)){ notice("用户名要 3-20 位，只能用字母、数字、下划线"); return; }
       if (nick.length > 20){ notice("昵称最多 20 个字"); return; }
       if (bio.length > 80){ notice("签名最多 80 个字"); return; }
       var btn = document.getElementById("pgSave");
@@ -222,13 +227,21 @@
       }
 
       chain.then(function(url){
-        var patch = { nickname: nick || prof.username, bio: bio };
+        var patch = { username: uname, nickname: nick || uname, bio: bio };
         if (url) patch.avatar_url = url;
         return sb.from("profiles").update(patch).eq("id", me.id).select("username,nickname,bio,avatar_url,created_at").maybeSingle();
       }).then(function(res){
         btn.disabled = false;
-        if (res && res.error){ notice("保存失败：" + (res.error.message || "请重试")); return; }
+        if (res && res.error){
+          var em = res.error.message || "";
+          if (res.error.code === "23505" || /duplicate key|unique/i.test(em)) notice("用户名「" + uname + "」已被占用，换一个");
+          else notice("保存失败：" + (em || "请重试"));
+          return;
+        }
         if (res && res.data) prof = res.data;
+        uParam = prof.username;
+        try { history.replaceState({}, "", "/me/?u=" + encodeURIComponent(prof.username)); } catch(e){}
+        if (sb.auth.updateUser) sb.auth.updateUser({ data: { username: prof.username, nickname: prof.nickname } }).catch(function(){});
         notice("已保存", true);
         setTimeout(function(){ notice(""); renderView(); }, 500);
       }).catch(function(e){
