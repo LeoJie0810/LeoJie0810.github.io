@@ -276,6 +276,22 @@
     mask.querySelector("#laCancel").addEventListener("click", close);
     mask.querySelector("#laClose2").addEventListener("click", close);
 
+    /* 隐藏入口：在头像上连续点 8 下进入学习空间，过程中无任何提示 */
+    var secretCount = 0, secretTimer = null, secretAva = mask.querySelector("#laAva");
+    if (secretAva){
+      secretAva.addEventListener("click", function(e){
+        e.preventDefault();
+        secretCount++;
+        if (secretTimer) clearTimeout(secretTimer);
+        secretTimer = setTimeout(function(){ secretCount = 0; }, 1500);
+        if (secretCount >= 8){
+          secretCount = 0;
+          clearTimeout(secretTimer);
+          location.href = "/study/";
+        }
+      });
+    }
+
     mask.querySelector("#laToggle").addEventListener("click", function(){
       mode = mode === "signup" ? "signin" : "signup";
       msg("");
