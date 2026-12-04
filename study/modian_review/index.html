@@ -306,7 +306,7 @@
   var knav=document.getElementById('knav'), kread=document.getElementById('kread');
   var secCount=document.getElementById('secCount');
   var totalSec=0;
-  KB.forEach(function(ch){ch.sections.forEach(function(){totalSec++;});});
+  KB.forEach(function(ch){ if(!ch.n) return; ch.sections.forEach(function(){totalSec++;}); });
   secCount.textContent=' · '+totalSec+' 节';
 
   var cur={c:-1,s:0};
