@@ -16,12 +16,14 @@
     --line:#e6e1d9; --line2:#eee9e1; --accent:#b4552d; --accent2:#d98352;
     --soft:#faf7f2; --shadow:0 10px 30px rgba(60,45,30,.06);
     --ok:#2f6d54; --okbg:#eaf3ee;
+    --err:#b3261e; --errbg:#fbecea;
   }
   html[data-theme="dark"]{
     --bg:#141210; --bg2:#1c1916; --card:#1f1c18; --ink:#f0ece5; --sub:#a29a8e;
     --line:#2f2a24; --line2:#282420; --accent:#e08a5f; --accent2:#c96f43;
     --soft:#221f1b; --shadow:0 10px 30px rgba(0,0,0,.35);
     --ok:#8fd0b1; --okbg:#233029;
+    --err:#f0a49c; --errbg:#33201d;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -151,6 +153,44 @@
   .a-body{display:none;margin-top:11px;background:var(--okbg);border-radius:9px;padding:11px 14px;font-size:14px;line-height:1.8;white-space:pre-wrap}
   .a-body.show{display:block}
   .a-body .lab{display:block;font-size:11px;letter-spacing:.1em;color:var(--ok);margin-bottom:3px}
+
+  /* 选择题 */
+  .opts{display:grid;gap:9px;margin:12px 0 2px}
+  .opt{display:flex;align-items:flex-start;gap:11px;text-align:left;width:100%;background:transparent;
+    border:1px solid var(--line);border-radius:11px;padding:10px 13px;font-size:14px;line-height:1.7;
+    color:var(--ink);transition:.15s;font-family:inherit}
+  .opt:hover:not(.locked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+  .opt .k{flex:none;width:23px;height:23px;border-radius:50%;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--sub)}
+  .opt .t{flex:1;padding-top:1px;word-break:break-word}
+  .opt.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+  .opt.selected .k{border-color:var(--accent);background:var(--accent);color:#fff}
+  .opt.correct{border-color:var(--ok);background:var(--okbg)}
+  .opt.correct .k{border-color:var(--ok);background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--err);background:var(--errbg)}
+  .opt.wrong .k{border-color:var(--err);background:var(--err);color:#fff}
+  .opts.locked .opt{cursor:default}
+  .optbar{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .submit-btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;
+    padding:6px 14px;font-size:12.5px;font-weight:600}
+  .submit-btn[disabled]{opacity:.42;cursor:default}
+  .opthint{font-size:11.5px;color:var(--sub)}
+  .fb{display:none;margin-top:10px;border-radius:9px;padding:8px 12px;font-size:13px}
+  .fb.show{display:block}
+  .fb.ok{background:var(--okbg);color:var(--ok)}
+  .fb.err{background:var(--errbg);color:var(--err)}
+  .fb b{font-weight:700}
+
+  /* 题干配图 */
+  .stemfigs{margin:11px 0 2px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px}
+  .figlab{display:block;font-size:10.5px;letter-spacing:.08em;color:#8a8278;margin:0 0 4px 2px}
+  .stemfigs a{display:block;cursor:zoom-in}
+  .stemfigs img{max-width:100%;max-height:440px;height:auto;display:block;margin:0 auto}
+
+  .wont-btn{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:8px;padding:6px 11px;font-size:12.5px}
+  .wont-btn:hover{border-color:var(--err);color:var(--err)}
+  .wont-btn.on{background:var(--errbg);border-color:var(--err);color:var(--err)}
+  .chip.wont{color:var(--err);border-color:color-mix(in srgb,var(--err) 35%,var(--line));background:var(--errbg)}
   .empty{padding:40px;text-align:center;color:var(--sub);font-size:13.5px}
   .more{display:flex;justify-content:center;padding:18px 0 4px}
   .more button{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:10px;padding:9px 18px;font-size:13px}
@@ -448,10 +488,30 @@
   document.getElementById('nAll').textContent=QS.length;
   document.getElementById('qCount').textContent=' · '+QS.length;
 
-  var DONE='modian_done_v1';
-  var done={};
+  var DONE='modian_done_v1', PICK='modian_pick_v1', WONT='modian_wont_v1';
+  var done={}, picks={}, wonts={};
   try{done=JSON.parse(localStorage.getItem(DONE)||'{}')||{};}catch(e){done={};}
+  try{picks=JSON.parse(localStorage.getItem(PICK)||'{}')||{};}catch(e){picks={};}
+  try{wonts=JSON.parse(localStorage.getItem(WONT)||'{}')||{};}catch(e){wonts={};}
   function saveDone(){try{localStorage.setItem(DONE,JSON.stringify(done));}catch(e){}}
+  function savePick(){try{localStorage.setItem(PICK,JSON.stringify(picks));}catch(e){}}
+  function saveWont(){try{localStorage.setItem(WONT,JSON.stringify(wonts));}catch(e){}}
+
+  /* 题干按语意连成一段：排版换行不要 */
+  function flow(t){
+    if(!t) return '';
+    var lines=t.split(/\n+/).map(function(s){return s.trim();}).filter(Boolean);
+    var out='';
+    for(var i=0;i<lines.length;i++){
+      var s=lines[i];
+      if(!out){out=s;continue;}
+      var a=out.slice(-1), b=s.charAt(0);
+      if(/[A-Za-z0-9)\]]/.test(a) && /[A-Za-z0-9(\[]/.test(b)) out+=' ';
+      else if(/^[（(]\d+[）)]/.test(s)) out+=' ';
+      out+=s;
+    }
+    return out;
+  }
 
   function filtered(){
     var kw=state.q.trim().toLowerCase();
@@ -470,6 +530,38 @@
 
   function stars(d){return STARS[d]||'★';}
 
+  function optBlock(q){
+    var p=picks[q.id]||null;
+    var multi=q.correct.length>1;
+    var h='<div class="opts'+(p?' locked':'')+'" data-opts="'+esc(q.id)+'" data-multi="'+(multi?1:0)+'">';
+    q.ok.forEach(function(o){
+      var cls='opt';
+      if(p){
+        if(q.correct.indexOf(o.k)>=0) cls+=' correct';
+        else if(p.sel.indexOf(o.k)>=0) cls+=' wrong';
+      }
+      h+='<button class="'+cls+'" type="button" data-key="'+esc(o.k)+'"><span class="k">'+esc(o.k)+'</span><span class="t">'+esc(o.t)+'</span></button>';
+    });
+    h+='</div>';
+    if(multi&&!p) h+='<div class="optbar"><button class="submit-btn" type="button" disabled>提交答案</button><span class="opthint">多选题：选完后提交</span></div>';
+    h+='<div class="fb'+(p?' show '+(p.ok?'ok':'err'):'')+'">'+(p?fbText(q,p):'')+'</div>';
+    return h;
+  }
+
+  function fbText(q,p){
+    var cor=q.correct.join('');
+    return (p.ok?'回答正确':'回答错误')+'　正确答案：<b>'+esc(cor)+'</b>'+(p.sel.length?'　你选了：'+esc(p.sel.join('')):'');
+  }
+
+  function figsBlock(q){
+    if(!q.figs||!q.figs.length) return '';
+    var h='<div class="stemfigs"><span class="figlab">题目配图</span>';
+    h+=q.figs.map(function(f){
+      return '<a href="figq/'+encodeURIComponent(f)+'" target="_blank" rel="noopener"><img loading="lazy" alt="第 '+esc(q.id)+' 题配图" src="figq/'+encodeURIComponent(f)+'"></a>';
+    }).join('');
+    return h+'</div>';
+  }
+
   function cardHTML(q, open){
     var h='<article class="qcard'+(done[q.id]?' done':'')+(open?' open':'')+'" data-id="'+q.id+'">';
     h+='<div class="qhead">';
@@ -477,20 +569,23 @@
     if(q.school||q.year) h+='<span class="chip">'+esc(q.school||'')+(q.year?(' · '+q.year):'')+'</span>';
     h+='<span class="chip type">'+(TYPE[q.type]||'题')+'</span>';
     h+='<span class="stars" title="难度：'+esc(q.diff)+'">'+stars(q.diff)+'</span>';
+    if(wonts[q.id]) h+='<span class="chip wont">不会</span>';
     h+='<span class="sp"></span>';
     h+='<button class="mark'+(done[q.id]?' on':'')+'" type="button" data-mark="'+q.id+'">'+(done[q.id]?'已掌握':'标记掌握')+'</button>';
     h+='</div>';
     h+='<div class="qbody">';
     h+='<div class="qkp">'+esc(q.kp||'')+'</div>';
-    var txt=esc(q.text||'').replace(/_{3,}/g,'<span class="bl"></span>').replace(/\n/g,'<br>');
-    var textHTML='<div class="qtext">'+(txt||'<span style="color:var(--sub)">（题干图片未能识别，请看下方原图）</span>')+'</div>';
-    var imgsHTML=(q.imgs&&q.imgs.length)?('<div class="imgs hidden">'+q.imgs.map(function(f){return '<a href="img/'+encodeURIComponent(f)+'" target="_blank" rel="noopener"><img loading="lazy" alt="第 '+esc(q.id)+' 题原图" src="img/'+encodeURIComponent(f)+'"></a>';}).join('')+'</div>'):'';
-    h+=textHTML;
+    var txt=esc(flow(q.text||'')).replace(/_{3,}/g,'<span class="bl"></span>');
+    h+='<div class="qtext">'+(txt||'<span style="color:var(--sub)">（题干图片未能识别，请看下方原图）</span>')+'</div>';
+    if(q.ok) h+=optBlock(q);
+    h+=figsBlock(q);
     if(q.trunc) h+='<div class="warn">原图右侧被裁切，识别文字可能不完整</div>';
-    if(q.lowq) h+='<div class="warn">公式与电路细节以「原题扫描」为准</div>';
+    if(q.lowq) h+='<div class="warn">公式与标注以配图 / 「原题扫描」为准</div>';
+    var imgsHTML=(q.imgs&&q.imgs.length)?('<div class="imgs hidden">'+q.imgs.map(function(f){return '<a href="img/'+encodeURIComponent(f)+'" target="_blank" rel="noopener"><img loading="lazy" alt="第 '+esc(q.id)+' 题原图" src="img/'+encodeURIComponent(f)+'"></a>';}).join('')+'</div>'):'';
     h+=imgsHTML;
     h+='<div class="qacts">';
     if(q.ans) h+='<button class="a-btn" type="button">显示答案</button>';
+    h+='<button class="wont-btn'+(wonts[q.id]?' on':'')+'" type="button" data-wont="'+q.id+'">'+(wonts[q.id]?'取消不会':'标记不会')+'</button>';
     if(q.imgs&&q.imgs.length) h+='<button class="img-btn" type="button">原题扫描</button>';
     if(!open) h+='<button class="one-btn" type="button" data-one="'+q.id+'">逐题看</button>';
     h+='</div>';
@@ -514,8 +609,8 @@
     if(reset) state.limit=60;
     var show=arr.slice(0,state.limit);
     document.getElementById('rule').innerHTML = state.mode==='must'
-      ? '<b>必刷题 ' + mustCount + ' 道</b>：按知识点分组，每个知识点取难度最高的 3 道（同难度优先解答题），覆盖全部 21 个知识点。切换「全部」可按章、难度、题型筛选。'
-      : '<b>全部 ' + QS.length + ' 道</b>：按题号顺序排列，难度用星标出，点开任意一题看题干、原图和答案要点。';
+      ? '<b>必刷题 ' + mustCount + ' 道</b>：按知识点分组，每个知识点取难度最高的 3 道，覆盖全部 21 个知识点。选择题直接点选项判对错，填空/解答可标「不会」。'
+      : '<b>全部 ' + QS.length + ' 道</b>：按题号顺序排列，难度用星标出。选择题直接点选项判对错，填空/解答可标「不会」。';
     if(!arr.length){ listEl.innerHTML='<p class="empty">没有符合条件的题目</p>'; moreEl.classList.add('hidden'); return; }
     listEl.innerHTML=show.map(function(q){return cardHTML(q,false);}).join('');
     moreEl.classList.toggle('hidden', arr.length<=state.limit);
@@ -554,6 +649,32 @@
     paintProg();
   }
 
+  function qByID(id){ for(var i=0;i<QS.length;i++){ if(QS[i].id===id) return QS[i]; } return null; }
+
+  function lockOpts(box,q,p){
+    box.classList.add('locked');
+    Array.prototype.forEach.call(box.querySelectorAll('.opt'),function(b){
+      b.classList.remove('selected');
+      var k=b.dataset.key;
+      if(q.correct.indexOf(k)>=0) b.classList.add('correct');
+      else if(p.sel.indexOf(k)>=0) b.classList.add('wrong');
+    });
+    var fb=box.parentNode.querySelector('.fb');
+    if(fb){ fb.className='fb show '+(p.ok?'ok':'err'); fb.innerHTML=fbText(q,p); }
+    var bar=box.parentNode.querySelector('.optbar');
+    if(bar) bar.remove();
+  }
+
+  function syncWont(card,id){
+    if(!card) return;
+    var head=card.querySelector('.qhead');
+    var chip=head.querySelector('.chip.wont');
+    if(wonts[id]&&!chip){
+      chip=document.createElement('span'); chip.className='chip wont'; chip.textContent='不会';
+      head.insertBefore(chip, head.querySelector('.stars').nextSibling);
+    } else if(!wonts[id]&&chip) chip.remove();
+  }
+
   listEl.addEventListener('click',function(e){
     var mk=e.target.closest('[data-mark]');
     if(mk){
@@ -564,6 +685,47 @@
       mk.textContent=done[id]?'已掌握':'标记掌握';
       mk.closest('.qcard').classList.toggle('done',!!done[id]);
       paintProg();
+      return;
+    }
+    var wb=e.target.closest('[data-wont]');
+    if(wb){
+      var wid=wb.dataset.wont;
+      if(wonts[wid]) delete wonts[wid]; else wonts[wid]=1;
+      saveWont();
+      wb.classList.toggle('on',!!wonts[wid]);
+      wb.textContent=wonts[wid]?'取消不会':'标记不会';
+      syncWont(wb.closest('.qcard'),wid);
+      return;
+    }
+    var op=e.target.closest('.opt');
+    if(op){
+      var obox=op.closest('.opts');
+      if(!obox||obox.classList.contains('locked')) return;
+      var qid=obox.dataset.opts, qq=qByID(qid);
+      if(!qq||!qq.ok) return;
+      if(obox.dataset.multi==='1'){
+        op.classList.toggle('selected');
+        var sb=obox.parentNode.querySelector('.submit-btn');
+        if(sb) sb.disabled=!obox.querySelector('.opt.selected');
+        return;
+      }
+      var key=op.dataset.key;
+      picks[qid]={sel:[key],ok:(qq.correct.length===1&&qq.correct[0]===key)?1:0};
+      savePick();
+      lockOpts(obox,qq,picks[qid]);
+      return;
+    }
+    var sub=e.target.closest('.submit-btn');
+    if(sub){
+      var sbox=sub.closest('.qbody').querySelector('.opts');
+      if(!sbox||sbox.classList.contains('locked')) return;
+      var sid=sbox.dataset.opts, sq=qByID(sid);
+      var sel=Array.prototype.map.call(sbox.querySelectorAll('.opt.selected'),function(b){return b.dataset.key;});
+      if(!sel.length||!sq) return;
+      var ok=(sel.slice().sort().join('')===sq.correct.slice().sort().join(''));
+      picks[sid]={sel:sel,ok:ok?1:0};
+      savePick();
+      lockOpts(sbox,sq,picks[sid]);
       return;
     }
     var ab=e.target.closest('.a-btn');
