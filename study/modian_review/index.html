@@ -155,6 +155,15 @@
   .more{display:flex;justify-content:center;padding:18px 0 4px}
   .more button{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:10px;padding:9px 18px;font-size:13px}
   .more button:hover{color:var(--ink);border-color:var(--accent)}
+  .onebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+  .navbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 15px;font-size:13px;font-weight:600}
+  .navbtn:hover:not([disabled]){border-color:var(--accent);color:var(--accent)}
+  .navbtn[disabled]{opacity:.38;cursor:default}
+  .onepos{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .onefoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 8px}
+  .onehint{font-size:12px;color:var(--sub);line-height:1.6}
+  .one-btn{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:8px;padding:6px 11px;font-size:12.5px}
+  .one-btn:hover{border-color:var(--accent);color:var(--accent)}
   .hidden{display:none!important}
   @media(max-width:860px){
     .topbar{padding:12px 16px}
@@ -224,6 +233,10 @@
       <div class="seg" id="seg">
         <button data-mode="must" class="on" type="button">必刷题<span id="nMust"></span></button>
         <button data-mode="all" type="button">全部<span id="nAll"></span></button>
+      </div>
+      <div class="seg" id="segView">
+        <button data-view="list" class="on" type="button">列表</button>
+        <button data-view="one" type="button">逐题</button>
       </div>
       <select id="fCh" aria-label="章节"></select>
       <select id="fDiff" aria-label="难度">
@@ -421,7 +434,7 @@
   renderOverview(false);
 
   /* ---------- quiz ---------- */
-  var state={mode:'must', ch:'', diff:'', type:'', q:'', limit:60};
+  var state={mode:'must', ch:'', diff:'', type:'', q:'', limit:60, view:'list', idx:0};
   var listEl=document.getElementById('qlist'), moreEl=document.getElementById('more');
   var fCh=document.getElementById('fCh');
 
@@ -457,8 +470,8 @@
 
   function stars(d){return STARS[d]||'★';}
 
-  function cardHTML(q){
-    var h='<article class="qcard'+(done[q.id]?' done':'')+'" data-id="'+q.id+'">';
+  function cardHTML(q, open){
+    var h='<article class="qcard'+(done[q.id]?' done':'')+(open?' open':'')+'" data-id="'+q.id+'">';
     h+='<div class="qhead">';
     h+='<span class="qid">'+esc(q.id)+'</span>';
     if(q.school||q.year) h+='<span class="chip">'+esc(q.school||'')+(q.year?(' · '+q.year):'')+'</span>';
@@ -479,6 +492,7 @@
     h+='<div class="qacts">';
     if(q.ans) h+='<button class="a-btn" type="button">显示答案</button>';
     if(q.imgs&&q.imgs.length) h+='<button class="img-btn" type="button">原题扫描</button>';
+    if(!open) h+='<button class="one-btn" type="button" data-one="'+q.id+'">逐题看</button>';
     h+='</div>';
     if(q.ans){
       h+='<div class="a-body"><span class="lab">答案 / 解析要点</span>'+esc(q.ans)+'</div>';
@@ -495,6 +509,7 @@
   }
 
   function render(reset){
+    if(state.view==='one'){ renderOne(reset); return; }
     var arr=filtered();
     if(reset) state.limit=60;
     var show=arr.slice(0,state.limit);
@@ -502,9 +517,40 @@
       ? '<b>必刷题 ' + mustCount + ' 道</b>：按知识点分组，每个知识点取难度最高的 3 道（同难度优先解答题），覆盖全部 21 个知识点。切换「全部」可按章、难度、题型筛选。'
       : '<b>全部 ' + QS.length + ' 道</b>：按题号顺序排列，难度用星标出，点开任意一题看题干、原图和答案要点。';
     if(!arr.length){ listEl.innerHTML='<p class="empty">没有符合条件的题目</p>'; moreEl.classList.add('hidden'); return; }
-    listEl.innerHTML=show.map(cardHTML).join('');
+    listEl.innerHTML=show.map(function(q){return cardHTML(q,false);}).join('');
     moreEl.classList.toggle('hidden', arr.length<=state.limit);
     moreEl.querySelector('button').textContent='加载更多（剩余 '+(arr.length-state.limit)+' 题）';
+    paintProg();
+  }
+
+  function oneBar(arr){
+    var last=state.idx>=arr.length-1, first=state.idx<=0;
+    return '<div class="onebar">'
+      +'<button class="navbtn prev" type="button"'+(first?' disabled':'')+'>← 上一题</button>'
+      +'<span class="onepos">第 '+(state.idx+1)+' / '+arr.length+' 题</span>'
+      +'<button class="navbtn next" type="button"'+(last?' disabled':'')+'>下一题 →</button>'
+      +'</div>';
+  }
+
+  function renderOne(reset){
+    var arr=filtered();
+    document.getElementById('rule').innerHTML = state.mode==='must'
+      ? '<b>必刷题 '+mustCount+' 道</b>　逐题模式：看完一题点「下一题」，键盘 ← → 也能翻页。'
+      : '<b>全部 '+QS.length+' 道</b>　逐题模式：看完一题点「下一题」，键盘 ← → 也能翻页。';
+    if(!arr.length){ listEl.innerHTML='<p class="empty">没有符合条件的题目</p>'; moreEl.classList.add('hidden'); return; }
+    if(reset) state.idx=0;
+    state.idx=Math.max(0,Math.min(state.idx,arr.length-1));
+    var q=arr[state.idx];
+    var first=state.idx<=0, last=state.idx>=arr.length-1;
+    listEl.innerHTML=oneBar(arr)
+      +cardHTML(q,true)
+      +'<div class="onebar bot">'
+      +'<button class="navbtn prev" type="button"'+(first?' disabled':'')+'>← 上一题</button>'
+      +'<button class="navbtn listbtn" type="button">返回列表</button>'
+      +'<button class="navbtn next" type="button"'+(last?' disabled':'')+'>下一题 →</button>'
+      +'</div>'
+      +'<div class="onefoot"><span class="onehint">键盘 ← → 也可翻题 · 点「原题扫描」对照原件 · 点「显示答案」核对要点</span></div>';
+    moreEl.classList.add('hidden');
     paintProg();
   }
 
@@ -526,6 +572,22 @@
     var ib=e.target.closest('.img-btn');
     if(ib){ var box=ib.closest('.qbody'); var im=box.querySelector('.imgs'); if(!im) return;
       var vis=im.classList.toggle('hidden'); ib.textContent=vis?'原题扫描':'收起原题扫描'; return; }
+    var ob=e.target.closest('[data-one]');
+    if(ob){
+      var arr=filtered(), i=-1;
+      for(var k=0;k<arr.length;k++){ if(arr[k].id===ob.dataset.one){ i=k; break; } }
+      state.view='one'; state.idx=i<0?0:i; syncViewSeg(); render(false); toTop(); return;
+    }
+    var nb=e.target.closest('.navbtn');
+    if(nb){
+      if(nb.classList.contains('listbtn')){ state.view='list'; syncViewSeg(); render(false); toTop(); return; }
+      var a=filtered();
+      if(nb.classList.contains('prev') && state.idx>0) state.idx--;
+      else if(nb.classList.contains('next') && state.idx<a.length-1) state.idx++;
+      else return;
+      renderOne(false); toTop(); return;
+    }
+    if(state.view==='one') return;
     var head=e.target.closest('.qhead');
     if(head){ head.parentNode.classList.toggle('open'); }
   });
@@ -535,6 +597,32 @@
     Array.prototype.forEach.call(this.querySelectorAll('button'),function(n){n.classList.remove('on');});
     b.classList.add('on'); state.mode=b.dataset.mode; render(true);
   });
+
+  function syncViewSeg(){
+    var btns=document.querySelectorAll('#segView button');
+    Array.prototype.forEach.call(btns,function(n){n.classList.toggle('on', n.dataset.view===state.view);});
+  }
+  function toTop(){
+    var el=listEl.firstElementChild||document.getElementById('rule');
+    var y=el.getBoundingClientRect().top+window.pageYOffset-132;
+    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  }
+  document.getElementById('segView').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-view]'); if(!b)return;
+    state.view=b.dataset.view;
+    try{localStorage.setItem('modian_view',state.view);}catch(err){}
+    syncViewSeg(); render(true);
+  });
+  document.addEventListener('keydown',function(e){
+    if(state.view!=='one') return;
+    if(document.getElementById('viewQuiz').classList.contains('hidden')) return;
+    var t=e.target&&e.target.tagName;
+    if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return;
+    if(e.key==='ArrowLeft'){ e.preventDefault(); var n=document.querySelector('.navbtn.prev:not([disabled])'); if(n){n.click();} }
+    else if(e.key==='ArrowRight'){ e.preventDefault(); var m=document.querySelector('.navbtn.next:not([disabled])'); if(m){m.click();} }
+  });
+  try{var sv=localStorage.getItem('modian_view'); if(sv==='one'||sv==='list') state.view=sv;}catch(err){}
+  syncViewSeg();
   fCh.addEventListener('change',function(){state.ch=this.value;render(true);});
   document.getElementById('fDiff').addEventListener('change',function(){state.diff=this.value;render(true);});
   document.getElementById('fType').addEventListener('change',function(){state.type=this.value;render(true);});
