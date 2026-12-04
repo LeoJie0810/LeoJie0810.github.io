@@ -92,12 +92,12 @@ body[data-theme="night"] .la-mask{--la-bg:#27332f;--la-soft:#2f3e38;--la-ink:#e3
 .formula .fline.math{padding:8px 0;overflow-x:auto;overflow-y:hidden}
 .formula .fline.math .katex-display{margin:0}
 .formula .mth{white-space:nowrap}
-.formula .katex{font-size:1.03em}
+.formula .katex{font-size:1.09em}
 .formula .mathraw{font-family:Cambria,"Microsoft YaHei",serif}
 .example{white-space:normal;line-height:1.95}
 .example .fline{padding:1px 0}
 .example .mth{white-space:nowrap}
-.example .katex{font-size:1.01em}
+.example .katex{font-size:1.05em}
 .example .mathraw{font-family:Cambria,"Microsoft YaHei",serif}
 @media(max-width:760px){header .head-tag{display:none}.head-tools{gap:8px}.syncacc{max-width:118px;font-size:11px;padding:5px 8px}.prog{margin:0 16px 13px;padding:10px 12px}.marks{padding-top:9px}.mk{width:19px;height:19px}.dmarks{gap:6px}}
 </style>
@@ -393,3 +393,4 @@ document.addEventListener('click',e=>{const mk=e.target.closest('[data-mark]');i
 document.addEventListener('click',e=>{if(e.target.closest('[data-view="guide"]'))showGuide()});
 document.addEventListener('click',e=>{let ch=e.target.closest('[data-ch]'),n=e.target.closest('[data-node]'),o=e.target.closest('[data-over]'),mode=e.target.closest('[data-mode]'),view=e.target.closest('[data-view]'),size=e.target.closest('[data-size]'),read=e.target.closest('[data-read]');if(ch){let i=+ch.dataset.ch;open.has(i)?open.delete(i):open.add(i);draw()}if(n){let [i,j]=n.dataset.node.split(',').map(Number);show(i,j);if(matchMedia('(max-width:760px)').matches)document.querySelector('.reader').scrollIntoView({behavior:'smooth'})}if(o){let i=+o.dataset.over;open.add(i);show(i,0)}if(mode){treeMode=mode.dataset.mode;draw()}if(view){if(view.dataset.view==='routes')showRoutes();if(view.dataset.view==='relations')showRelations();if(view.dataset.view==='continuous')readChapter(selected?selected[0]:0)}if(size){readScale=Math.max(.85,Math.min(1.4,Math.round((readScale+Number(size.dataset.size)*.1)*100)/100));detail.style.setProperty('--read-scale',readScale)}if(read)readChapter(+read.dataset.read)});document.getElementById('expand').onclick=()=>{chapters.forEach((_,i)=>open.add(i));draw()};document.getElementById('collapse').onclick=()=>{open.clear();search.value='';draw()};document.getElementById('home').onclick=overview;search.addEventListener('input',draw);overview();initAccount();
 </script></body></html>
+
