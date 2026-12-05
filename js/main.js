@@ -208,14 +208,14 @@
 
     /* 跨页面续播：记录曲目、进度、播放状态，换页后从原位置继续 */
     var MUSIC_KEY = 'aurora_music_state';
-    var MUSIC_MAX_AGE = 6 * 60 * 60 * 1000;
     var lastMusicSave = 0;
+    var musicRestoring = false;
 
     function saveMusicState() {
-      if (!ap || !ap.audio) return;
+      if (!ap || !ap.audio || musicRestoring) return;
       var track = window.MUSIC_PLAYLIST[ap.list.index] || {};
       try {
-        localStorage.setItem(MUSIC_KEY, JSON.stringify({
+        sessionStorage.setItem(MUSIC_KEY, JSON.stringify({
           index: ap.list.index,
           url: track.url || '',
           time: ap.audio.currentTime || 0,
@@ -236,7 +236,7 @@
         }
       }
       if (index < 0 && typeof state.index === 'number' && list[state.index]) index = state.index;
-      if (index < 0) return;
+      if (index < 0) { musicRestoring = false; return; }
 
       var applied = false;
       function apply() {
@@ -249,7 +249,9 @@
         try { ap.seek(time); } catch (e) {}
         if (typeof state.volume === 'number') ap.volume(state.volume);
         if (state.muted) ap.audio.muted = true;
+        musicRestoring = false;
         if (state.playing) ap.play();
+        saveMusicState();
       }
 
       ap.audio.addEventListener('loadedmetadata', apply);
@@ -258,10 +260,8 @@
     }
 
     var savedMusic = null;
-    try { savedMusic = JSON.parse(localStorage.getItem(MUSIC_KEY) || 'null'); } catch (e) {}
-    if (savedMusic && Date.now() - (savedMusic.updatedAt || 0) < MUSIC_MAX_AGE) {
-      restoreMusicState(savedMusic);
-    }
+    try { savedMusic = JSON.parse(sessionStorage.getItem(MUSIC_KEY) || 'null'); } catch (e) {}
+    if (savedMusic) { musicRestoring = true; restoreMusicState(savedMusic); }
 
     /* 进站预热：先缓存列表开头几首，播放时再顺带预取后面的下一首 */
     var warmed = {};
@@ -280,7 +280,7 @@
       ap.on('listswitch', function (e) {
         var i = (e && typeof e.index === 'number') ? e.index : 0;
         warm(i + 1); warm(i + 2);
-        saveMusicState();
+        setTimeout(saveMusicState, 0);
       });
       ap.on('timeupdate', function () {
         var now = Date.now();
