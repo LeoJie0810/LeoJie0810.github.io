@@ -429,12 +429,12 @@ html[data-theme="dark"] .hero-mask{
 .toc-cap{font-size:12.5px;color:var(--sub)}
 .toc-html-source{display:none}
 #tocInner{font-size:13px;line-height:1.7;max-height:calc(100vh - 260px);overflow:auto}
-#tocInner ul{margin:0;padding-left:0;list-style:none}
+#tocInner ul,#tocInner ol{margin:0;padding-left:0;list-style:none}
 #tocInner li{margin:2px 0}
 #tocInner a{display:block;padding:4px 8px;border-radius:8px;color:var(--sub);transition:.16s}
 #tocInner a:hover{color:var(--accent);background:var(--accent-soft)}
 #tocInner a.toc-active{color:var(--accent);font-weight:600}
-#tocInner ul ul{padding-left:12px}
+#tocInner ul ul,#tocInner ol ol{padding-left:12px}
 
 .post-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:40px;max-width:780px}
 
