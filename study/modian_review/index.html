@@ -6,6 +6,7 @@
 <title>模电练习 · 模拟电子电路</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer"><script src="/js/study-guard.js"></script>
+<script src="/js/study-sync.js"></script>
 <script>
 (function(){try{var t=localStorage.getItem('aurora_theme');var d=t==='dark'||((!t||t==='auto')&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();
 </script>
@@ -493,9 +494,52 @@
   try{done=JSON.parse(localStorage.getItem(DONE)||'{}')||{};}catch(e){done={};}
   try{picks=JSON.parse(localStorage.getItem(PICK)||'{}')||{};}catch(e){picks={};}
   try{wonts=JSON.parse(localStorage.getItem(WONT)||'{}')||{};}catch(e){wonts={};}
-  function saveDone(){try{localStorage.setItem(DONE,JSON.stringify(done));}catch(e){}}
-  function savePick(){try{localStorage.setItem(PICK,JSON.stringify(picks));}catch(e){}}
-  function saveWont(){try{localStorage.setItem(WONT,JSON.stringify(wonts));}catch(e){}}
+  function saveDone(){try{localStorage.setItem(DONE,JSON.stringify(done));}catch(e){}pushProgress();}
+  function savePick(){try{localStorage.setItem(PICK,JSON.stringify(picks));}catch(e){}pushProgress();}
+  function saveWont(){try{localStorage.setItem(WONT,JSON.stringify(wonts));}catch(e){}pushProgress();}
+
+  /* ---------- 云端同步（管理员后台自动汇总） ---------- */
+  function pushProgress(){
+    if(!window.StudySync) return;
+    var total=QS.length, doneN=0, wontN=0, pickN=0, pickOk=0, byCh={};
+    QS.forEach(function(q){
+      var c=byCh[q.ch]||(byCh[q.ch]={total:0,done:0,wont:0});
+      c.total++;
+      if(done[q.id]){ doneN++; c.done++; }
+      if(wonts[q.id]){ wontN++; c.wont++; }
+    });
+    Object.keys(picks).forEach(function(k){ if(picks[k]){ pickN++; if(picks[k].ok) pickOk++; } });
+    var detail=Object.keys(byCh).sort(function(a,b){return a-b;}).map(function(ch){
+      var c=byCh[ch], q=QS.find(function(x){return String(x.ch)===String(ch);});
+      return { label:'第'+ch+'章'+(q?' '+q.name:''), text:'已掌握 '+c.done+'/'+c.total+' · 不会 '+c.wont };
+    });
+    window.StudySync.save('modian',{
+      v:1,
+      title:'模电复习',
+      stats:[
+        { label:'已掌握', value:doneN, total:total },
+        { label:'已作答', value:pickN, total:total },
+        { label:'正确率', value:pickN?Math.round(pickOk/pickN*100):0, unit:'%' },
+        { label:'标记不会', value:wontN }
+      ],
+      detail:detail,
+      raw:{ done:done, picks:picks, wonts:wonts },
+      ts:Date.now()
+    });
+  }
+
+  function restoreRemote(){
+    if(!window.StudySync) return;
+    window.StudySync.load('modian').then(function(d){
+      if(!d||!d.raw) return;
+      var changed=false, r=d.raw;
+      ['done','picks','wonts'].forEach(function(k){
+        var src=r[k]||{}, dst=k==='done'?done:k==='picks'?picks:wonts;
+        Object.keys(src).forEach(function(id){ if(!dst[id]){ dst[id]=src[id]; changed=true; } });
+      });
+      if(changed){ saveDone(); savePick(); saveWont(); render(false); }
+    });
+  }
 
   /* 题干按语意连成一段：排版换行不要 */
   function flow(t){
@@ -814,6 +858,8 @@
   tab(location.hash.indexOf('#quiz')===0?'quiz':'know');
   if(deep && KB[+deep[1]] && KB[+deep[1]].sections[+deep[2]]) renderSec(+deep[1], +deep[2], false);
   render(true);
+  restoreRemote();
+  pushProgress();
 })();
 </script>
 </body>

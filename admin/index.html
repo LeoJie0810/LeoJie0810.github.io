@@ -46,7 +46,7 @@
   .search input{border:0;outline:0;background:transparent;color:var(--ink);width:100%;font:inherit;font-size:13.5px}
   select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;
     padding:9px 10px;font:inherit;font-size:13px}
-  .table{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .table{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:var(--shadow)}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
   th{font-size:11.5px;letter-spacing:.05em;color:var(--sub);text-align:left;font-weight:600;
     padding:11px 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 55%,transparent)}
@@ -168,7 +168,7 @@
     <div class="table">
       <table>
         <thead>
-          <tr>
+          <tr id="headRow">
             <th>账号</th>
             <th class="col-reg">注册时间</th>
             <th>毛概</th>
@@ -304,10 +304,55 @@
     return { k: k, e: e, total: KP_TOTAL, byCh: byCh, updated_at: row.updated_at || null };
   }
 
-  function lastActive(q, p){
+  function lastActive(q, p, mods){
     var a = q && q.updated_at ? new Date(q.updated_at).getTime() : 0;
     var b = p && p.updated_at ? new Date(p.updated_at).getTime() : 0;
-    return Math.max(a, b) || 0;
+    var c = 0;
+    Object.keys(mods || {}).forEach(function(m){
+      var t = mods[m] && mods[m].updated_at ? new Date(mods[m].updated_at).getTime() : 0;
+      if (t > c) c = t;
+    });
+    return Math.max(a, b, c) || 0;
+  }
+
+  function modStats(mod){
+    if (!mod || !mod.data) return null;
+    var d = mod.data;
+    return {
+      title: d.title || mod.module || "学习模块",
+      stats: Array.isArray(d.stats) ? d.stats : [],
+      detail: Array.isArray(d.detail) ? d.detail : [],
+      module: mod.module,
+      updated_at: mod.updated_at || null
+    };
+  }
+  function statText(s){
+    if (!s) return "";
+    var v = s.value == null ? "—" : s.value;
+    if (s.total != null) return (s.label || "") + " " + v + "/" + s.total;
+    if (s.unit) return (s.label || "") + " " + v + s.unit;
+    return (s.label || "") + " " + v;
+  }
+  function statValue(s){
+    if (!s) return "—";
+    var v = s.value == null ? "—" : s.value;
+    if (s.total != null) return v + " / " + s.total;
+    if (s.unit) return v + s.unit;
+    return v;
+  }
+  function modCell(mod){
+    var ms = modStats(mod);
+    if (!ms || !ms.stats.length) return '<span class="pill">未开始</span>';
+    var head = statText(ms.stats[0]);
+    var rest = ms.stats.slice(1, 3).map(statText).filter(Boolean).join(" · ");
+    return '<span class="pill on">' + esc(head) + '</span>' + (rest ? ' <span class="muted">' + esc(rest) + '</span>' : '');
+  }
+  function modTitleOf(m){
+    for (var i = 0; i < rows.length; i++){
+      var ms = modStats(rows[i].mods && rows[i].mods[m]);
+      if (ms && ms.title) return ms.title;
+    }
+    return m;
   }
 
   function render(){
@@ -326,6 +371,16 @@
       return b.active - a.active;
     });
 
+    var modKeys = [];
+    rows.forEach(function(r){
+      Object.keys(r.mods || {}).forEach(function(m){ if (modKeys.indexOf(m) < 0) modKeys.push(m); });
+    });
+    modKeys.sort(function(a, b){ return modTitleOf(a).localeCompare(modTitleOf(b)); });
+
+    $("headRow").innerHTML = '<th>账号</th><th class="col-reg">注册时间</th><th>毛概</th><th>概率论</th>' +
+      modKeys.map(function(m){ return '<th>' + esc(modTitleOf(m)) + '</th>'; }).join("") +
+      '<th class="col-sync">最近同步</th>';
+
     var html = list.map(function(r, i){
       var qs = r.qs, ps = r.ps;
       var quizCell = qs
@@ -340,6 +395,7 @@
         '<td class="col-reg muted">' + fmtDate(r.p.created_at) + '</td>' +
         '<td>' + quizCell + '</td>' +
         '<td>' + probCell + '</td>' +
+        modKeys.map(function(m){ return '<td>' + modCell(r.mods && r.mods[m]) + '</td>'; }).join("") +
         '<td class="col-sync muted" title="' + esc(r.last || "") + '">' + (r.active ? fmtTime(r.last) : "—") + '</td>' +
       '</tr>';
     }).join("");
@@ -353,7 +409,7 @@
     $("sQuiz").textContent = rows.filter(function(r){ return r.qs && r.qs.answered > 0; }).length;
     $("sProb").textContent = rows.filter(function(r){ return r.ps && (r.ps.k || r.ps.e); }).length;
 
-    var anyProgress = rows.some(function(r){ return r.qs || r.ps; });
+    var anyProgress = rows.some(function(r){ return r.qs || r.ps || Object.keys(r.mods || {}).length; });
     $("policyWarn").classList.toggle("hide", anyProgress || !rows.length);
 
     Array.prototype.forEach.call(document.querySelectorAll("#rows tr"), function(tr){
@@ -410,6 +466,24 @@
       html += '<p class="muted">还没有复习记录。</p>';
     }
 
+    Object.keys(r.mods || {}).forEach(function(m){
+      var ms = modStats(r.mods[m]);
+      if (!ms) return;
+      html += '<h4>' + esc(ms.title) + '</h4>';
+      if (ms.stats.length){
+        html += '<div class="kv">' + ms.stats.map(function(s){
+          return '<div><span>' + esc(s.label || "") + '</span><b>' + esc(statValue(s)) + '</b></div>';
+        }).join("") + '</div>';
+      } else {
+        html += '<p class="muted">该模块只上报了基础数据。</p>';
+      }
+      if (ms.detail.length){
+        html += '<div class="chips" style="margin-top:10px">' + ms.detail.map(function(d){
+          return '<span class="chip">' + esc((d.label || "") + (d.text ? ' · ' + d.text : '')) + '</span>';
+        }).join("") + '</div>';
+      }
+    });
+
     html += '<p class="muted" style="margin-top:14px">用户 ID：' + esc(p.id) + '</p>';
     $("dBody").innerHTML = html;
     $("modal").classList.add("show");
@@ -426,23 +500,34 @@
     var p1 = sb.from("profiles").select("id,username,nickname,bio,avatar_url,created_at").order("created_at", {ascending:true});
     var p2 = sb.from("quiz_progress").select("user_id,data,updated_at");
     var p3 = sb.from("prob_progress").select("user_id,data,updated_at");
+    var p4 = sb.from("study_progress").select("user_id,module,data,updated_at");
 
-    Promise.all([p1, p2, p3]).then(function(res){
-      var e1 = res[0].error, e2 = res[1].error, e3 = res[2].error;
+    Promise.all([p1, p2, p3, p4]).then(function(res){
+      var e1 = res[0].error, e2 = res[1].error, e3 = res[2].error, e4 = res[3].error;
       if (e1){ fail(e1.message); return; }
       var profiles = res[0].data || [];
-      var qmap = {}, pmap = {};
+      var qmap = {}, pmap = {}, smap = {};
       (res[1].data || []).forEach(function(x){ qmap[x.user_id] = x; });
       (res[2].data || []).forEach(function(x){ pmap[x.user_id] = x; });
+      (res[3].data || []).forEach(function(x){
+        smap[x.user_id] = smap[x.user_id] || {};
+        smap[x.user_id][x.module] = x;
+      });
 
       rows = profiles.map(function(p){
-        var q = qmap[p.id] || null, pr = pmap[p.id] || null;
+        var q = qmap[p.id] || null, pr = pmap[p.id] || null, mods = smap[p.id] || {};
+        var last = (q && q.updated_at) || (pr && pr.updated_at) || null;
+        Object.keys(mods).forEach(function(m){
+          var t = mods[m] && mods[m].updated_at;
+          if (t && (!last || new Date(t) > new Date(last))) last = t;
+        });
         return {
           p: p,
           qs: quizStats(q),
           ps: probStats(pr),
-          active: lastActive(q, pr),
-          last: (q && q.updated_at) || (pr && pr.updated_at) || null
+          mods: mods,
+          active: lastActive(q, pr, mods),
+          last: last
         };
       });
 
@@ -450,9 +535,13 @@
       show("panel");
       render();
 
-      if (e2 || e3){
+      if (e2 || e3 || e4){
+        var em = (e2 || e3 || e4).message || "";
+        var missingStudy = /study_progress/i.test(em) && /Could not find|does not exist|schema cache/i.test(em);
         $("policyWarn").classList.remove("hide");
-        $("policyWarn").textContent = "读取进度时出错：" + ((e2 || e3).message || "");
+        $("policyWarn").textContent = missingStudy
+          ? "通用进度表还没建：在 Supabase 执行 _sql/study-progress.sql 后，模电等新模块会自动出现在这里。"
+          : "读取进度时出错：" + em;
       }
     }).catch(function(err){ fail(err && err.message); });
   }
