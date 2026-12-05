@@ -505,7 +505,7 @@
     QS.forEach(function(q){
       var c=byCh[q.ch]||(byCh[q.ch]={total:0,done:0,wont:0});
       c.total++;
-      if(q.type==='选择') choiceTotal++;
+      if(q.type==='choice') choiceTotal++;
       if(done[q.id]){ doneN++; c.done++; }
       if(wonts[q.id]){ wontN++; c.wont++; }
     });
