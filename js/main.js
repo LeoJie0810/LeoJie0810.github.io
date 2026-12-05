@@ -106,88 +106,129 @@
     });
   }
 
-  /* ---------- 首页打字机（平滑逐字） ---------- */
-  var typedEl = document.getElementById('typed');
-  if (typedEl) {
+  /* ---------- 页面级初始化（首次加载与 PJAX 换页共用） ---------- */
+  var typedTimer = null;
+  var typedRun = 0;
+
+  function initTyped() {
+    typedRun++;
+    var run = typedRun;
+    if (typedTimer) { clearTimeout(typedTimer); typedTimer = null; }
+
+    var typedEl = document.getElementById('typed');
+    if (!typedEl) return;
+
     var subs = (window.__SUBS__ && window.__SUBS__.length) ? window.__SUBS__ : ['走好选择的路，别走选择好的路'];
     var si = 0, ci = 0, deleting = false;
     var TYPE = 75, DEL = 42, HOLD = 2200, GAP = 350;
 
+    function later(fn, ms) {
+      typedTimer = setTimeout(function () {
+        if (run !== typedRun || !document.body.contains(typedEl)) return;
+        fn();
+      }, ms);
+    }
+
     function tick() {
-      var cur = subs[si];
+      var cur = subs[si] || '';
       if (!deleting) {
         ci++;
         typedEl.textContent = cur.slice(0, ci);
         if (ci >= cur.length) {
           deleting = true;
-          setTimeout(tick, HOLD);
+          later(tick, HOLD);
           return;
         }
-        setTimeout(tick, TYPE);
+        later(tick, TYPE);
       } else {
         ci--;
         typedEl.textContent = cur.slice(0, ci);
         if (ci <= 0) {
           deleting = false;
           si = (si + 1) % subs.length;
-          setTimeout(tick, GAP);
+          later(tick, GAP);
           return;
         }
-        setTimeout(tick, DEL);
+        later(tick, DEL);
       }
     }
-    setTimeout(tick, 260);
+    later(tick, 260);
   }
 
-  /* ---------- 目录 ---------- */
-  var tocSrc = document.querySelector('.toc-html-source');
-  var tocInner = document.getElementById('tocInner');
-  if (tocSrc && tocInner) {
+  var tocSync = null;
+  var tocTicking = false;
+
+  window.addEventListener('scroll', function () {
+    if (!tocSync || tocTicking) return;
+    tocTicking = true;
+    window.requestAnimationFrame(function () {
+      tocTicking = false;
+      if (tocSync) tocSync();
+    });
+  }, { passive: true });
+
+  function initToc() {
+    tocSync = null;
+
+    var tocSrc = document.querySelector('.toc-html-source');
+    var tocInner = document.getElementById('tocInner');
+    if (!tocSrc || !tocInner) return;
+
     var content = tocSrc.innerHTML.trim();
-    if (content) {
-      tocInner.innerHTML = content;
-      var links = tocInner.querySelectorAll('a');
-      links.forEach(function (a) {
-        var raw = a.getAttribute('href') || '';
-        var id = raw.replace(/^#/, '');
-        if (!id) return;
-        a.addEventListener('click', function (e) {
-          var target = document.getElementById(id);
-          if (!target) return;
-          e.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          history.replaceState(null, '', '#' + id);
-        });
-      });
-      // 高亮当前小节
-      var heads = Array.prototype.slice.call(document.querySelectorAll('#postContent h2, #postContent h3'));
-      if (heads.length) {
-        var map = [];
-        links.forEach(function (a) {
-          var id = (a.getAttribute('href') || '').replace(/^#/, '');
-          var el = id ? document.getElementById(id) : null;
-          if (el) map.push({ link: a, el: el });
-        });
-        var ticking = false;
-        function syncToc() {
-          ticking = false;
-          var cur = null;
-          map.forEach(function (m) {
-            if (m.el.getBoundingClientRect().top <= 120) cur = m;
-          });
-          links.forEach(function (a) { a.classList.remove('toc-active'); });
-          if (cur) cur.link.classList.add('toc-active');
-        }
-        window.addEventListener('scroll', function () {
-          if (!ticking) { ticking = true; window.requestAnimationFrame(syncToc); }
-        }, { passive: true });
-        syncToc();
-      }
-    } else {
+    if (!content) {
       var aside = document.querySelector('.post-aside');
       if (aside) aside.style.display = 'none';
+      return;
+    }
+
+    tocInner.innerHTML = content;
+    var links = tocInner.querySelectorAll('a');
+    links.forEach(function (a) {
+      var raw = a.getAttribute('href') || '';
+      var id = raw.replace(/^#/, '');
+      if (!id) return;
+      a.addEventListener('click', function (e) {
+        var target = document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(Object.assign({}, history.state, { aurora: true }), '', '#' + id);
+      });
+    });
+
+    // 高亮当前小节
+    var heads = Array.prototype.slice.call(document.querySelectorAll('#postContent h2, #postContent h3'));
+    if (heads.length) {
+      var map = [];
+      links.forEach(function (a) {
+        var id = (a.getAttribute('href') || '').replace(/^#/, '');
+        var el = id ? document.getElementById(id) : null;
+        if (el) map.push({ link: a, el: el });
+      });
+      tocSync = function () {
+        var cur = null;
+        map.forEach(function (m) {
+          if (m.el.getBoundingClientRect().top <= 120) cur = m;
+        });
+        links.forEach(function (a) { a.classList.remove('toc-active'); });
+        if (cur) cur.link.classList.add('toc-active');
+      };
+      tocSync();
     }
   }
+
+  function initPage() {
+    initTyped();
+    initToc();
+  }
+
+  window.AuroraPage = {
+    init: initPage,
+    refresh: function () {
+      onScroll();
+      paintTheme();
+    }
+  };
 
   /* ---------- 音乐播放器 ---------- */
   var box = document.getElementById('aplayer-box');
@@ -308,5 +349,10 @@
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'hidden') saveMusicState();
     });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPage);
+  } else {
+    initPage();
   }
 })();
