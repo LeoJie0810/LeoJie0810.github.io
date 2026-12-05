@@ -244,6 +244,19 @@
   }
   function showGate(id){ loaded = false; show(id); }
 
+  function paintMe(){
+    if (!me) return;
+    var uname = (me.user_metadata && me.user_metadata.username) || (me.email || "").split("@")[0] || "—";
+    var name = (me.user_metadata && (me.user_metadata.nickname || me.user_metadata.username)) || uname;
+    $("whoName").textContent = name;
+    if (window.LeoAvatar){
+      $("whoAva").src = LeoAvatar.url(uname);
+      $("whoAva").style.display = "";
+    } else {
+      $("whoAva").style.display = "none";
+    }
+  }
+
   function fmtDate(s){
     if (!s) return "—";
     var d = new Date(s);
@@ -507,8 +520,7 @@
   function load(){
     show("panel");
     loadChapters();
-    $("whoAva").src = window.LeoAvatar ? LeoAvatar.url(me.user_metadata && me.user_metadata.username || me.email) : "";
-    $("whoName").textContent = (me.user_metadata && (me.user_metadata.nickname || me.user_metadata.username)) || (me.email || "").split("@")[0];
+    paintMe();
     show("panel");
 
     sb = A.client();
@@ -569,6 +581,7 @@
   function checkAdmin(){
     if (!A || !A.client()){ showGate("gateLogin"); return; }
     sb = A.client();
+    paintMe();
     sb.from("admins").select("user_id").eq("user_id", me.id).maybeSingle().then(function(res){
       if (res.error){
         var m = res.error.message || "";
