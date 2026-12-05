@@ -109,6 +109,15 @@ body.is-home .nav:not(.scrolled) .menu-item.active{color:#fff;background:rgba(25
 body.is-home .nav:not(.scrolled) .icon-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff}
 body.is-home .nav:not(.scrolled) .icon-btn:hover{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.5);color:#fff}
 body.is-home .nav:not(.scrolled) .brand-avatar{border-color:rgba(255,255,255,.45)}
+
+/* 内页：导航与顶部星云融合，避免出现一条实心黑边 */
+body:not(.is-home) .nav:not(.scrolled){
+  background:linear-gradient(180deg, color-mix(in srgb,var(--bg) 64%,transparent) 0%, color-mix(in srgb,var(--bg) 22%,transparent) 66%, transparent 100%);
+  backdrop-filter:saturate(140%) blur(10px);
+  -webkit-backdrop-filter:saturate(140%) blur(10px);
+  border-bottom-color:transparent;
+  box-shadow:none;
+}
 .nav-inner{
   max-width:1120px;height:100%;margin:0 auto;padding:0 22px;
   display:flex;align-items:center;gap:20px;
@@ -329,7 +338,10 @@ html[data-theme="dark"] .hero-mask{
 .post-meta .chip:hover{color:var(--accent);border-color:var(--accent)}
 
 .post-body-grid{display:grid;grid-template-columns:minmax(0,780px) 220px;gap:56px;margin-top:36px;align-items:start}
-.post-content{min-width:0}
+.post-content{
+  min-width:0;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:32px 34px;box-shadow:var(--shadow);
+}
 .post-aside{position:sticky;top:calc(var(--nav-h) + 30px);display:block}
 
 /* 正文排版 */
@@ -501,6 +513,7 @@ html[data-theme="dark"] .hero-mask{
   .fc-title{font-size:14.5px}
   .fc-desc{font-size:12px}
   .post-page{padding-top:calc(var(--nav-h) + 26px)}
+  .post-content{padding:24px 20px;border-radius:14px}
   .post-nav{grid-template-columns:1fr}
   .pager{gap:10px}
   .to-top{right:12px;bottom:84px}
