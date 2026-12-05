@@ -243,6 +243,7 @@
         if (applied) return;
         applied = true;
         ap.audio.removeEventListener('loadedmetadata', apply);
+        ap.audio.removeEventListener('error', fail);
         var duration = ap.duration || 0;
         var time = Number(state.time) || 0;
         if (duration > 0) time = Math.min(time, Math.max(0, duration - 0.25));
@@ -253,10 +254,19 @@
         if (state.playing) ap.play();
         saveMusicState();
       }
+      function fail() {
+        musicRestoring = false;
+        ap.audio.removeEventListener('error', fail);
+      }
 
       ap.audio.addEventListener('loadedmetadata', apply);
-      ap.list.switch(index);
-      if (ap.audio.readyState >= 1) apply();
+      ap.audio.addEventListener('error', fail);
+      if (index === 0 && ap.audio.src) {
+        if (ap.audio.readyState >= 1) apply();
+      } else {
+        ap.list.switch(index);
+        if (ap.audio.readyState >= 1) apply();
+      }
     }
 
     var savedMusic = null;
