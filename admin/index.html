@@ -124,7 +124,7 @@
   <!-- 无权限 -->
   <section class="center hide" id="gateDenied">
     <h2>没有访问权限</h2>
-    <p>当前账号 <b id="deniedName">—</b> 不在管理员名单里。<br>如需开通，请把该账号加进 <code>public.admins</code> 表。</p>
+    <p>当前账号@<b id="deniedName">—</b>不在管理员列表中。<br>如需了解更多，请联系管理员。</p>
     <a class="btn" href="/">返回首页</a>
   </section>
 
@@ -576,7 +576,11 @@
         else { fail(m); }
         return;
       }
-      if (!res.data){ showGate("gateDenied"); $("deniedName").textContent = (me.email || "").split("@")[0]; return; }
+      if (!res.data){
+        showGate("gateDenied");
+        $("deniedName").textContent = (me.user_metadata && me.user_metadata.username) || (me.email || "").split("@")[0];
+        return;
+      }
       load();
     }).catch(function(err){ fail(err && err.message); });
   }
