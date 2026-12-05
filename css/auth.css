@@ -11,7 +11,7 @@
   transition:all .18s ease;max-width:170px;
 }
 .auth-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
-.auth-btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+.auth-btn.on{border-color:var(--line);color:var(--ink-2);background:var(--surface);font-weight:500}
 .auth-btn .auth-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:108px}
 .auth-btn svg{flex:0 0 auto}
 body.is-home .nav:not(.scrolled) .auth-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff}
