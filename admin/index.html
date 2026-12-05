@@ -426,6 +426,7 @@
   function openDetail(r){
     if (!r) return;
     var qs = r.qs, ps = r.ps, p = r.p;
+    var isAdminRow = !!(me && p.id === me.id);
     $("dAva").src = ava(p);
     $("dName").textContent = nameOf(p);
     $("dUser").textContent = "@" + (p.username || "—");
@@ -434,11 +435,11 @@
       '<div><span>用户名</span><b>' + esc(p.username || "—") + '</b></div>' +
       '<div><span>昵称</span><b>' + esc(p.nickname || "—") + '</b></div>' +
       '<div><span>注册时间</span><b>' + fmtDate(p.created_at) + '</b></div>' +
-      '<div><span>最近同步</span><b>' + (r.active ? fmtTime(r.last) : "—") + '</b></div>' +
+      '<div><span>最近同步</span><b>' + (isAdminRow ? "—" : (r.active ? fmtTime(r.last) : "—")) + '</b></div>' +
       '</div>';
     if (p.bio) html += '<p class="muted" style="margin:10px 0 0">' + esc(p.bio) + '</p>';
 
-    if (me && p.id === me.id){
+    if (isAdminRow){
       html += '<h4>管理员账号</h4><p class="muted">管理员不参与学习进度统计，访问学习页会自动跳转到本后台。</p>';
       html += '<p class="muted" style="margin-top:14px">用户 ID：' + esc(p.id) + '</p>';
       $("dBody").innerHTML = html;
