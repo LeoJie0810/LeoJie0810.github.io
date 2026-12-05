@@ -501,10 +501,11 @@
   /* ---------- 云端同步（管理员后台自动汇总） ---------- */
   function pushProgress(){
     if(!window.StudySync) return;
-    var total=QS.length, doneN=0, wontN=0, pickN=0, pickOk=0, byCh={};
+    var total=QS.length, doneN=0, wontN=0, pickN=0, pickOk=0, choiceTotal=0, byCh={};
     QS.forEach(function(q){
       var c=byCh[q.ch]||(byCh[q.ch]={total:0,done:0,wont:0});
       c.total++;
+      if(q.type==='选择') choiceTotal++;
       if(done[q.id]){ doneN++; c.done++; }
       if(wonts[q.id]){ wontN++; c.wont++; }
     });
@@ -518,7 +519,7 @@
       title:'模电复习',
       stats:[
         { label:'已掌握', value:doneN, total:total },
-        { label:'已作答', value:pickN, total:total },
+        { label:'选择作答', value:pickN, total:choiceTotal },
         { label:'正确率', value:pickN?Math.round(pickOk/pickN*100):0, unit:'%' },
         { label:'标记不会', value:wontN }
       ],
