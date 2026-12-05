@@ -246,8 +246,8 @@
 
   function paintMe(){
     if (!me) return;
-    var uname = (myProfile && myProfile.username) || (me.user_metadata && me.user_metadata.username) || (me.email || "").split("@")[0] || "—";
-    var name = (myProfile && (myProfile.nickname || myProfile.username)) || (me.user_metadata && (me.user_metadata.nickname || me.user_metadata.username)) || uname;
+    var uname = (me.user_metadata && me.user_metadata.username) || (me.email || "").split("@")[0] || "—";
+    var name = (me.user_metadata && (me.user_metadata.nickname || me.user_metadata.username)) || uname;
     $("whoName").textContent = name;
     var src = (myProfile && myProfile.avatar_url) || (window.LeoAvatar ? LeoAvatar.url(uname) : "");
     if (src){
@@ -600,7 +600,7 @@
       }
       if (!res.data){
         showGate("gateDenied");
-        $("deniedName").textContent = (myProfile && myProfile.username) || (me.user_metadata && me.user_metadata.username) || (me.email || "").split("@")[0];
+        $("deniedName").textContent = (me.user_metadata && me.user_metadata.username) || (me.email || "").split("@")[0];
         return;
       }
       load();
