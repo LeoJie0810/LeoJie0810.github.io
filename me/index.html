@@ -93,7 +93,8 @@
     <div id="pgBody"><div class="pg-skel"></div></div>
   </div>
 
-  <script src="/js/supabase.min.js"></script>
+  <script src="/js/avatar.js"></script>
+<script src="/js/supabase.min.js"></script>
 <script>
 (function(){
   "use strict";
@@ -119,8 +120,10 @@
     return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
   }
   function avatarHtml(url, name, cls){
-    if (url) return '<img class="' + (cls || "pg-ava") + '" src="' + esc(url) + '" alt="' + esc(name) + '的头像">';
-    return '<div class="' + (cls === "pg-ava" || !cls ? "pg-ava-fallback" : "pg-ava-fallback") + '">' + esc(initial(name)) + '</div>';
+    var c = cls || "pg-ava";
+    if (!url && window.LeoAvatar) url = window.LeoAvatar.url(name);
+    if (url) return '<img class="' + c + '" src="' + esc(url) + '" alt="' + esc(name) + '的头像">';
+    return '<div class="pg-ava-fallback">' + esc(initial(name)) + '</div>';
   }
   function notice(t, ok){
     var m = document.getElementById("pgMsg");

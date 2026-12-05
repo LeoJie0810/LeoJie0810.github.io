@@ -28,6 +28,8 @@
   var booting = null;
   var loadingLib = false;
   var libWaiters = [];
+  var loadingAvatar = false;
+  var avatarWait = null;
   var uiReady = false;
   var mode = "signin";   /* signin | signup */
 
@@ -50,9 +52,26 @@
     return new Promise(function(res){ libWaiters.push(res); });
   }
 
+  /* ---------- 默认头像生成器（可选依赖，失败不影响登录） ---------- */
+  function ensureAvatar(){
+    if (window.LeoAvatar) return Promise.resolve(true);
+    if (loadingAvatar) return avatarWait;
+    loadingAvatar = true;
+    avatarWait = new Promise(function(res){
+      var s = document.createElement("script");
+      s.src = "/js/avatar.js";
+      s.async = true;
+      s.onload = function(){ res(!!window.LeoAvatar); };
+      s.onerror = function(){ res(false); };
+      document.head.appendChild(s);
+    });
+    return avatarWait;
+  }
+
   function boot(){
     if (booting) return booting;
-    booting = ensureLib().then(function(ok){
+    booting = Promise.all([ensureLib(), ensureAvatar()]).then(function(rl){
+      var ok = rl[0];
       if (!ok || !window.supabase || !window.supabase.createClient) return null;
       try {
         client = window.supabase.createClient(SB_URL, SB_KEY, {
@@ -145,7 +164,14 @@
   }
 
   function avatarUrl(){
-    return (profile && profile.avatar_url) ? profile.avatar_url : "";
+    if (profile && profile.avatar_url) return profile.avatar_url;
+    /* 没上传头像的账号，用昵称/用户名生成一个稳定的默认头像 */
+    if (currentUser && window.LeoAvatar){
+      var meta = currentUser.user_metadata || {};
+      var name = displayName() || meta.username || currentUser.email || "";
+      return window.LeoAvatar.url(name);
+    }
+    return "";
   }
 
   /* ---------- 轻提示 ---------- */
