@@ -283,6 +283,31 @@ html[data-theme="dark"] .hero-mask{
 .page-head{margin-bottom:34px}
 .page-title{margin:0;font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-.025em;line-height:1.2}
 .page-desc{margin:10px 0 0;font-size:13.5px;color:var(--sub)}
+.page-wrap--narrow{max-width:860px}
+
+/* 普通页面（关于等）：正文使用与文章页一致的内容卡片 */
+.page-content{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:34px 38px;box-shadow:var(--shadow);
+}
+.page-content > :first-child{margin-top:0}
+.page-content h1,.page-content h2,.page-content h3,.page-content h4{
+  color:var(--ink);letter-spacing:-.02em;line-height:1.35;
+  margin:1.9em 0 .65em;font-weight:700;scroll-margin-top:calc(var(--nav-h) + 24px);
+}
+.page-content h2{font-size:1.32em}
+.page-content h3{font-size:1.14em}
+.page-content p{margin:0 0 1.15em}
+.page-content a{color:var(--accent);border-bottom:1px solid var(--accent-soft);transition:border-color .18s}
+.page-content a:hover{border-bottom-color:var(--accent)}
+.page-content strong{color:var(--ink);font-weight:600}
+.page-content ul,.page-content ol{margin:0 0 1.2em;padding-left:1.4em}
+.page-content li{margin:.35em 0}
+.page-content blockquote{
+  margin:1.4em 0;padding:14px 20px;border-left:3px solid var(--accent);
+  background:var(--accent-soft);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--ink-2);
+}
+.page-content hr{border:0;height:1px;background:var(--line);margin:2.4em 0}
 .back-link{display:inline-block;margin-bottom:16px;font-size:13px;color:var(--sub);transition:color .18s}
 .back-link:hover{color:var(--accent)}
 
@@ -514,6 +539,7 @@ html[data-theme="dark"] .hero-mask{
   .fc-desc{font-size:12px}
   .post-page{padding-top:calc(var(--nav-h) + 26px)}
   .post-content{padding:24px 20px;border-radius:14px}
+  .page-content{padding:26px 20px;border-radius:14px}
   .post-nav{grid-template-columns:1fr}
   .pager{gap:10px}
   .to-top{right:12px;bottom:84px}
