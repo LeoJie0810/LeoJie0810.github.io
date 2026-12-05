@@ -206,6 +206,63 @@
       audio: window.MUSIC_PLAYLIST
     });
 
+    /* 跨页面续播：记录曲目、进度、播放状态，换页后从原位置继续 */
+    var MUSIC_KEY = 'aurora_music_state';
+    var MUSIC_MAX_AGE = 6 * 60 * 60 * 1000;
+    var lastMusicSave = 0;
+
+    function saveMusicState() {
+      if (!ap || !ap.audio) return;
+      var track = window.MUSIC_PLAYLIST[ap.list.index] || {};
+      try {
+        localStorage.setItem(MUSIC_KEY, JSON.stringify({
+          index: ap.list.index,
+          url: track.url || '',
+          time: ap.audio.currentTime || 0,
+          playing: !ap.audio.paused && !ap.audio.ended,
+          volume: ap.audio.volume,
+          muted: !!ap.audio.muted,
+          updatedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function restoreMusicState(state) {
+      var list = window.MUSIC_PLAYLIST;
+      var index = -1, i;
+      if (state.url) {
+        for (i = 0; i < list.length; i++) {
+          if (list[i].url === state.url) { index = i; break; }
+        }
+      }
+      if (index < 0 && typeof state.index === 'number' && list[state.index]) index = state.index;
+      if (index < 0) return;
+
+      var applied = false;
+      function apply() {
+        if (applied) return;
+        applied = true;
+        ap.audio.removeEventListener('loadedmetadata', apply);
+        var duration = ap.duration || 0;
+        var time = Number(state.time) || 0;
+        if (duration > 0) time = Math.min(time, Math.max(0, duration - 0.25));
+        try { ap.seek(time); } catch (e) {}
+        if (typeof state.volume === 'number') ap.volume(state.volume);
+        if (state.muted) ap.audio.muted = true;
+        if (state.playing) ap.play();
+      }
+
+      ap.audio.addEventListener('loadedmetadata', apply);
+      ap.list.switch(index);
+      if (ap.audio.readyState >= 1) apply();
+    }
+
+    var savedMusic = null;
+    try { savedMusic = JSON.parse(localStorage.getItem(MUSIC_KEY) || 'null'); } catch (e) {}
+    if (savedMusic && Date.now() - (savedMusic.updatedAt || 0) < MUSIC_MAX_AGE) {
+      restoreMusicState(savedMusic);
+    }
+
     /* 进站预热：先缓存列表开头几首，播放时再顺带预取后面的下一首 */
     var warmed = {};
     function warm(i) {
@@ -223,7 +280,23 @@
       ap.on('listswitch', function (e) {
         var i = (e && typeof e.index === 'number') ? e.index : 0;
         warm(i + 1); warm(i + 2);
+        saveMusicState();
       });
+      ap.on('timeupdate', function () {
+        var now = Date.now();
+        if (now - lastMusicSave > 1500) {
+          lastMusicSave = now;
+          saveMusicState();
+        }
+      });
+      ap.on('play', saveMusicState);
+      ap.on('pause', saveMusicState);
+      ap.on('ended', saveMusicState);
+      ap.on('volumechange', saveMusicState);
     }
+    window.addEventListener('pagehide', saveMusicState);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') saveMusicState();
+    });
   }
 })();
