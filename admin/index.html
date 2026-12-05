@@ -204,7 +204,7 @@
 
   var $ = function(id){ return document.getElementById(id); };
   var A = window.LeoAuth;
-  var sb = null, me = null, admin = false, rows = [], loaded = false;
+  var sb = null, me = null, myProfile = null, admin = false, rows = [], loaded = false;
 
   var KP_TOTAL = 42;
   var chapterNames = {}, chaptersPromise = null;
@@ -246,11 +246,12 @@
 
   function paintMe(){
     if (!me) return;
-    var uname = (me.user_metadata && me.user_metadata.username) || (me.email || "").split("@")[0] || "—";
-    var name = (me.user_metadata && (me.user_metadata.nickname || me.user_metadata.username)) || uname;
+    var uname = (myProfile && myProfile.username) || (me.user_metadata && me.user_metadata.username) || (me.email || "").split("@")[0] || "—";
+    var name = (myProfile && (myProfile.nickname || myProfile.username)) || (me.user_metadata && (me.user_metadata.nickname || me.user_metadata.username)) || uname;
     $("whoName").textContent = name;
-    if (window.LeoAvatar){
-      $("whoAva").src = LeoAvatar.url(uname);
+    var src = (myProfile && myProfile.avatar_url) || (window.LeoAvatar ? LeoAvatar.url(uname) : "");
+    if (src){
+      $("whoAva").src = src;
       $("whoAva").style.display = "";
     } else {
       $("whoAva").style.display = "none";
@@ -533,6 +534,8 @@
       var e1 = res[0].error, e2 = res[1].error, e3 = res[2].error, e4 = res[3].error;
       if (e1){ fail(e1.message); return; }
       var profiles = res[0].data || [];
+      var mine = profiles.filter(function(p){ return p.id === me.id; })[0];
+      if (mine){ myProfile = mine; paintMe(); }
       var qmap = {}, pmap = {}, smap = {};
       (res[1].data || []).forEach(function(x){ qmap[x.user_id] = x; });
       (res[2].data || []).forEach(function(x){ pmap[x.user_id] = x; });
@@ -581,8 +584,14 @@
   function checkAdmin(){
     if (!A || !A.client()){ showGate("gateLogin"); return; }
     sb = A.client();
-    paintMe();
-    sb.from("admins").select("user_id").eq("user_id", me.id).maybeSingle().then(function(res){
+    Promise.resolve(
+      sb.from("profiles").select("username,nickname,avatar_url").eq("id", me.id).maybeSingle()
+    ).then(function(pr){
+      if (pr && pr.data) myProfile = pr.data;
+    }, function(){}).then(function(){
+      paintMe();
+      return sb.from("admins").select("user_id").eq("user_id", me.id).maybeSingle();
+    }).then(function(res){
       if (res.error){
         var m = res.error.message || "";
         if (/does not exist|Could not find the table|schema cache/i.test(m)){ showGate("gateSetup"); }
@@ -591,7 +600,7 @@
       }
       if (!res.data){
         showGate("gateDenied");
-        $("deniedName").textContent = (me.user_metadata && me.user_metadata.username) || (me.email || "").split("@")[0];
+        $("deniedName").textContent = (myProfile && myProfile.username) || (me.user_metadata && me.user_metadata.username) || (me.email || "").split("@")[0];
         return;
       }
       load();
