@@ -383,20 +383,26 @@
 
     var html = list.map(function(r, i){
       var qs = r.qs, ps = r.ps;
-      var quizCell = qs
-        ? '<span class="pill on">已答 ' + qs.answered + '</span> <span class="muted">正确 ' + qs.acc + '% · 错题 ' + qs.wrong + '</span>'
-        : '<span class="pill">未开始</span>';
-      var probCell = ps
-        ? '<span class="pill on">知识点 ' + ps.k + '/' + ps.total + '</span> <span class="muted">习题 ' + ps.e + '/' + ps.total + '</span>'
-        : '<span class="pill">未开始</span>';
+      var isAdminRow = !!(me && r.p.id === me.id);
+      var quizCell = isAdminRow
+        ? '<span class="muted">—</span>'
+        : (qs
+          ? '<span class="pill on">已答 ' + qs.answered + '</span> <span class="muted">正确 ' + qs.acc + '% · 错题 ' + qs.wrong + '</span>'
+          : '<span class="pill">未开始</span>');
+      var probCell = isAdminRow
+        ? '<span class="muted">—</span>'
+        : (ps
+          ? '<span class="pill on">知识点 ' + ps.k + '/' + ps.total + '</span> <span class="muted">习题 ' + ps.e + '/' + ps.total + '</span>'
+          : '<span class="pill">未开始</span>');
       return '<tr data-i="' + rows.indexOf(r) + '">' +
-        '<td><div class="user"><img src="' + esc(ava(r.p)) + '" alt=""><div><div class="n">' + esc(nameOf(r.p)) + '</div>' +
+        '<td><div class="user"><img src="' + esc(ava(r.p)) + '" alt=""><div><div class="n">' + esc(nameOf(r.p)) +
+          (isAdminRow ? ' <span class="pill on">管理员</span>' : '') + '</div>' +
           '<div class="u">@' + esc(r.p.username || "—") + '</div></div></div></td>' +
         '<td class="col-reg muted">' + fmtDate(r.p.created_at) + '</td>' +
         '<td>' + quizCell + '</td>' +
         '<td>' + probCell + '</td>' +
-        modKeys.map(function(m){ return '<td>' + modCell(r.mods && r.mods[m]) + '</td>'; }).join("") +
-        '<td class="col-sync muted" title="' + esc(r.last || "") + '">' + (r.active ? fmtTime(r.last) : "—") + '</td>' +
+        modKeys.map(function(m){ return '<td>' + (isAdminRow ? '<span class="muted">—</span>' : modCell(r.mods && r.mods[m])) + '</td>'; }).join("") +
+        '<td class="col-sync muted" title="' + (isAdminRow ? "" : esc(r.last || "")) + '">' + (isAdminRow ? "—" : (r.active ? fmtTime(r.last) : "—")) + '</td>' +
       '</tr>';
     }).join("");
 
@@ -406,8 +412,8 @@
     var now = Date.now();
     $("sTotal").textContent = rows.length;
     $("sActive").textContent = rows.filter(function(r){ return r.active && now - r.active < 7*864e5; }).length;
-    $("sQuiz").textContent = rows.filter(function(r){ return r.qs && r.qs.answered > 0; }).length;
-    $("sProb").textContent = rows.filter(function(r){ return r.ps && (r.ps.k || r.ps.e); }).length;
+    $("sQuiz").textContent = rows.filter(function(r){ return (!me || r.p.id !== me.id) && r.qs && r.qs.answered > 0; }).length;
+    $("sProb").textContent = rows.filter(function(r){ return (!me || r.p.id !== me.id) && r.ps && (r.ps.k || r.ps.e); }).length;
 
     var anyProgress = rows.some(function(r){ return r.qs || r.ps || Object.keys(r.mods || {}).length; });
     $("policyWarn").classList.toggle("hide", anyProgress || !rows.length);
@@ -431,6 +437,14 @@
       '<div><span>最近同步</span><b>' + (r.active ? fmtTime(r.last) : "—") + '</b></div>' +
       '</div>';
     if (p.bio) html += '<p class="muted" style="margin:10px 0 0">' + esc(p.bio) + '</p>';
+
+    if (me && p.id === me.id){
+      html += '<h4>管理员账号</h4><p class="muted">管理员不参与学习进度统计，访问学习页会自动跳转到本后台。</p>';
+      html += '<p class="muted" style="margin-top:14px">用户 ID：' + esc(p.id) + '</p>';
+      $("dBody").innerHTML = html;
+      $("modal").classList.add("show");
+      return;
+    }
 
     html += '<h4>毛概刷题</h4>';
     if (qs){

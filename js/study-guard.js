@@ -8,7 +8,7 @@
   "use strict";
 
   var GATE_ID = "sgGate";
-  var state = { checked: false, user: null, revealed: false };
+  var state = { checked: false, user: null, revealed: false, redirecting: false };
 
   /* 首屏先藏住内容，避免未登录时闪一下正文 */
   var style = document.createElement("style");
@@ -19,7 +19,7 @@
   document.documentElement.classList.add("sg-pending");
 
   /* 校验登录状态期间的过渡屏，避免出现空白页 */
-  function showBoot() {
+  function showBoot(text) {
     if (document.getElementById("sgBoot")) return;
     var dark = false;
     try {
@@ -33,7 +33,7 @@
       "position:fixed;inset:0;z-index:149;display:flex;align-items:center;justify-content:center;" +
       "font:13px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;" +
       "background:" + (dark ? "#141210" : "#f7f5f1") + ";color:" + (dark ? "#a29a8e" : "#706f6b") + ";";
-    b.textContent = "正在验证登录状态…";
+    b.textContent = text || "正在验证登录状态…";
     document.documentElement.appendChild(b);
   }
 
@@ -186,6 +186,43 @@
     if (g && g.parentNode) g.parentNode.removeChild(g);
   }
 
+  /* 管理员账号不进入学习页，直接去管理后台 */
+  var adminCache = {};
+  function isAdmin(A, user) {
+    if (!user) return Promise.resolve(false);
+    if (Object.prototype.hasOwnProperty.call(adminCache, user.id)) {
+      return Promise.resolve(adminCache[user.id]);
+    }
+    try {
+      return Promise.resolve(A.client().rpc("is_admin")).then(function (res) {
+        var ok = !!(res && !res.error && res.data === true);
+        adminCache[user.id] = ok;
+        return ok;
+      }).catch(function () {
+        return false;
+      });
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function route(A, user) {
+    if (state.redirecting) return;
+    if (!user) {
+      lock();
+      return;
+    }
+    isAdmin(A, user).then(function (admin) {
+      if (admin) {
+        state.redirecting = true;
+        showBoot("正在进入管理后台…");
+        location.replace("/admin/");
+        return;
+      }
+      unlock();
+    });
+  }
+
   function boot() {
     ensureAuthCss();
     ensureAuthJs().then(function (A) {
@@ -193,11 +230,11 @@
     }).then(function (A) {
       state.checked = true;
       state.user = A.user();
-      if (state.user) unlock(); else lock();
+      route(A, state.user);
       try {
         A.onChange(function (user) {
           state.user = user;
-          if (user) unlock(); else lock();
+          route(A, user);
         });
       } catch (e) {}
     }).catch(function () {
