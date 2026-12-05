@@ -54,6 +54,10 @@ body{
 .wrap{max-width:880px;margin:0 auto}
 
 header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
+.head-left{display:flex;align-items:flex-start;gap:14px;min-width:0}
+.back{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  text-decoration:none;font-size:20px;color:var(--ink);opacity:.75;flex:none;margin-top:3px}
+.back:hover{opacity:1;background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .titleblock h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px;font-weight:700}
 .titleblock p{margin:0;color:var(--sub);font-size:13px;letter-spacing:.3px}
 .themebtn{
@@ -244,12 +248,14 @@ footer a{color:var(--sub)}
 <body>
 <div class="wrap">
   <header>
-    <div class="titleblock">
-      <h1>毛概刷题</h1>
-      <p>2023 版《概论》知识点与练习题 · 共 <span id="totalCount">—</span> 题</p>
+    <div class="head-left">
+      <a class="back" href="/study/" aria-label="返回学习空间">←</a>
+      <div class="titleblock">
+        <h1>毛概刷题</h1>
+        <p>2023 版《概论》知识点与练习题 · 共 <span id="totalCount">—</span> 题</p>
+      </div>
     </div>
     <div class="head-actions">
-      <a class="themebtn" id="backStudy" href="/study/">← Study</a>
       <button class="themebtn" id="accBtn">登录同步</button>
       <button class="themebtn" id="themeBtn">主题：跟随系统</button>
     </div>
