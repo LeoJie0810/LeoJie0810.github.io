@@ -237,7 +237,7 @@
     var ap = new APlayer({
       container: box,
       fixed: true,
-      theme: cfg.musicTheme || '#3b82f6',
+      theme: cfg.musicTheme || '#e8a45c',
       loop: 'all',
       order: 'list',
       preload: 'auto',

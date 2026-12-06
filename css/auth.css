@@ -30,8 +30,8 @@ body.is-home .nav:not(.scrolled) .auth-btn:hover{background:rgba(255,255,255,.24
   --la-sub:var(--sub,#6b7280);
   --la-line:var(--line,rgba(15,20,25,.09));
   --la-line2:var(--line-strong,rgba(15,20,25,.16));
-  --la-accent:var(--accent,#2563eb);
-  --la-accent2:var(--accent-2,#0891b2);
+  --la-accent:var(--accent,#b45309);
+  --la-accent2:var(--accent-2,#4f7690);
   --la-err:#d14343;
   --la-ok:var(--ok,#1f7a4d);
   position:fixed;inset:0;z-index:200;
@@ -75,7 +75,7 @@ body.is-home .nav:not(.scrolled) .auth-btn:hover{background:rgba(255,255,255,.24
 .la-btn:hover{border-color:var(--la-line2)}
 .la-btn.la-primary{
   border-color:transparent;background:linear-gradient(135deg,var(--la-accent),var(--la-accent2));
-  color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(37,99,235,.24);
+  color:var(--accent-ink,#fff);font-weight:600;box-shadow:0 8px 20px color-mix(in srgb,var(--la-accent) 26%,transparent);
 }
 .la-btn.la-primary:hover{filter:brightness(1.06)}
 .la-btn:disabled{opacity:.6;cursor:default}
