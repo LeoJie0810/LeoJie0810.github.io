@@ -4,13 +4,13 @@
    ============================================ */
 
 :root{
-  --bg:#f6f1e8;
-  --bg-2:#ece4d7;
-  --surface:#fffdf9;
-  --surface-2:#f9f3ea;
-  --ink:#1b2026;
-  --ink-2:#434a51;
-  --sub:#6f6a61;
+  --bg:#ece2d3;
+  --bg-2:#e3d7c6;
+  --surface:#f7efe3;
+  --surface-2:#efe4d5;
+  --ink:#1a1f24;
+  --ink-2:#41474d;
+  --sub:#6a6359;
   --line:rgba(27,32,38,.10);
   --line-strong:rgba(27,32,38,.18);
   --accent:#b45309;
@@ -22,7 +22,9 @@
   --radius:18px;
   --radius-sm:12px;
   --nav-h:66px;
-  --page-veil:linear-gradient(180deg,rgba(246,241,232,.34) 0%,rgba(246,241,232,.52) 45%,rgba(246,241,232,.82) 100%);
+  --page-bg:url('/media/bg-full-light.jpg');
+  --hero-bg:url('/media/bg-full-light.jpg');
+  --page-veil:linear-gradient(180deg,rgba(236,226,211,.18) 0%,rgba(236,226,211,.26) 55%,rgba(236,226,211,.38) 100%);
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
 }
@@ -43,7 +45,9 @@ html[data-theme="dark"]{
   --accent-ink:#1f1409;
   --shadow:0 1px 2px rgba(0,0,0,.5), 0 12px 32px rgba(0,0,0,.4);
   --shadow-lg:0 26px 70px rgba(0,0,0,.55);
-  --page-veil:linear-gradient(180deg,rgba(8,12,18,.24) 0%,rgba(8,12,18,.42) 45%,rgba(8,12,18,.76) 100%);
+  --page-bg:url('/media/bg-full-dark.jpg');
+  --hero-bg:url('/media/bg-full-dark.jpg');
+  --page-veil:linear-gradient(180deg,rgba(6,10,15,.26) 0%,rgba(6,10,15,.42) 55%,rgba(6,10,15,.72) 100%);
 }
 
 *{box-sizing:border-box}
@@ -62,13 +66,16 @@ body{
 /* 内页背景：首页同一张暮色航拍，固定铺满视口，叠加可读性蒙层 */
 body:not(.is-home){
   min-height:100vh;
+  display:flex;
+  flex-direction:column;
   background-color:var(--bg);
-  background-image:var(--page-veil), url('/media/bg-page.jpg');
+  background-image:var(--page-veil), var(--page-bg);
   background-repeat:no-repeat;
   background-size:cover, cover;
   background-position:center top, center top;
   background-attachment:fixed, fixed;
 }
+body:not(.is-home) #main{flex:1 0 auto}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
 button{font-family:inherit}
@@ -102,6 +109,10 @@ html.is-pjaxing,html.is-pjaxing *{cursor:progress!important}
   transition:border-color .25s ease,box-shadow .25s ease,background .25s ease;
 }
 .nav.scrolled{border-bottom-color:var(--line);box-shadow:0 6px 24px rgba(0,0,0,.06)}
+body:not(.is-home) .nav{
+  background:rgba(10,14,19,.78);
+  border-bottom-color:rgba(255,255,255,.10);
+}
 
 /* 首页：导航浮在 Hero 上时透明，与背景融合；滚过 Hero 再变成毛玻璃 */
 body.is-home .nav:not(.scrolled){
@@ -119,14 +130,21 @@ body.is-home .nav:not(.scrolled) .icon-btn{background:rgba(255,255,255,.14);bord
 body.is-home .nav:not(.scrolled) .icon-btn:hover{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.5);color:#fff}
 body.is-home .nav:not(.scrolled) .brand-avatar{border-color:rgba(255,255,255,.45)}
 
-/* 内页：导航与顶部星云融合，避免出现一条实心黑边 */
+/* 内页：深色玻璃导航，压在日落照片上保持可读 */
 body:not(.is-home) .nav:not(.scrolled){
-  background:linear-gradient(180deg, color-mix(in srgb,var(--bg) 64%,transparent) 0%, color-mix(in srgb,var(--bg) 22%,transparent) 66%, transparent 100%);
-  backdrop-filter:saturate(140%) blur(10px);
-  -webkit-backdrop-filter:saturate(140%) blur(10px);
-  border-bottom-color:transparent;
-  box-shadow:none;
+  background:rgba(10,14,19,.48);
+  backdrop-filter:saturate(140%) blur(18px);
+  -webkit-backdrop-filter:saturate(140%) blur(18px);
+  border-bottom-color:rgba(255,255,255,.10);
+  box-shadow:0 6px 24px rgba(0,0,0,.08);
 }
+body:not(.is-home) .nav .brand-name{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+body:not(.is-home) .nav .menu-item{color:rgba(255,255,255,.82)}
+body:not(.is-home) .nav .menu-item:hover{color:#fff;background:rgba(255,255,255,.14)}
+body:not(.is-home) .nav .menu-item.active{color:#fff;background:rgba(255,255,255,.20)}
+body:not(.is-home) .nav .icon-btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24);color:#fff}
+body:not(.is-home) .nav .icon-btn:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.46);color:#fff}
+body:not(.is-home) .nav .brand-avatar{border-color:rgba(255,255,255,.45)}
 .nav-inner{
   max-width:1120px;height:100%;margin:0 auto;padding:0 22px;
   display:flex;align-items:center;gap:20px;
@@ -167,14 +185,14 @@ html[data-theme="dark"] .icon-btn .ico-sun{display:block}
 .hero{
   position:relative;min-height:min(86vh,720px);padding:calc(var(--nav-h) + 40px) 24px 90px;
   display:flex;align-items:center;justify-content:center;text-align:center;
-  background-size:cover;background-position:center 72%;background-repeat:no-repeat;background-color:#0c1117;
+  background-image:var(--hero-bg);background-size:cover;background-position:center 72%;background-repeat:no-repeat;background-color:#0c1117;
   overflow:hidden;
 }
 .hero-mask{
   position:absolute;inset:0;
   background:
-    radial-gradient(760px 380px at 50% 34%,rgba(6,10,15,.26),transparent 72%),
-    linear-gradient(180deg,rgba(6,10,15,.38) 0%,rgba(6,10,15,.10) 32%,rgba(6,10,15,.02) 60%,rgba(8,12,18,.26) 84%,var(--bg) 100%);
+    radial-gradient(760px 380px at 50% 34%,rgba(6,10,15,.22),transparent 72%),
+    linear-gradient(180deg,rgba(6,10,15,.34) 0%,rgba(6,10,15,.08) 36%,rgba(6,10,15,0) 64%,rgba(6,10,15,.22) 100%);
 }
 html[data-theme="dark"] .hero-mask{
   background:
@@ -291,6 +309,8 @@ html[data-theme="dark"] .hero-mask{
 /* ================= 页面头 ================= */
 .page-head{margin-bottom:34px}
 .page-title{margin:0;font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-.025em;line-height:1.2}
+body:not(.is-home) .page-title{color:#fff;text-shadow:0 2px 22px rgba(0,0,0,.5)}
+body:not(.is-home) .page-desc{color:rgba(255,255,255,.84);text-shadow:0 1px 14px rgba(0,0,0,.45)}
 .page-desc{margin:10px 0 0;font-size:13.5px;color:var(--sub)}
 .page-wrap--narrow{max-width:860px}
 
@@ -343,7 +363,16 @@ html[data-theme="dark"] .hero-mask{
 .cnt{font-size:11px;color:var(--sub);margin-left:2px}
 
 /* 归档 */
-.archive-list{display:flex;flex-direction:column;gap:2px}
+.archive-list{
+  display:flex;flex-direction:column;gap:2px;
+  padding:8px 22px 22px;
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
 .archive-year{
   display:flex;align-items:center;gap:14px;margin:26px 0 10px;font-size:19px;font-weight:700;
   letter-spacing:-.01em;color:var(--ink);
@@ -362,6 +391,13 @@ html[data-theme="dark"] .hero-mask{
 .post-page{max-width:1120px;margin:0 auto;padding:calc(var(--nav-h) + 44px) 22px 90px}
 .post-head{max-width:780px}
 .post-title{margin:0 0 16px;font-size:clamp(28px,4vw,42px);line-height:1.18;font-weight:800;letter-spacing:-.03em}
+body:not(.is-home) .back-link{color:rgba(255,255,255,.74);text-shadow:0 1px 10px rgba(0,0,0,.4)}
+body:not(.is-home) .back-link:hover{color:#fff}
+body:not(.is-home) .post-title{color:#fff;text-shadow:0 2px 22px rgba(0,0,0,.5)}
+body:not(.is-home) .post-meta{color:rgba(255,255,255,.82);text-shadow:0 1px 12px rgba(0,0,0,.45)}
+body:not(.is-home) .post-meta .sep{color:rgba(255,255,255,.45)}
+body:not(.is-home) .post-meta .chip{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.88)}
+body:not(.is-home) .post-meta .chip:hover{color:#fff;border-color:rgba(255,255,255,.6)}
 .post-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:12.5px;color:var(--sub)}
 .sep{color:var(--line-strong)}
 .chip{
@@ -439,6 +475,7 @@ html[data-theme="dark"] .hero-mask{
 #tocInner ul ul,#tocInner ol ol{padding-left:12px}
 
 .post-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:40px;max-width:780px}
+body:not(.is-home) .post-tags .chip{background:color-mix(in srgb,var(--surface) 86%,transparent);border:1px solid var(--line)}
 
 .post-nav{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:44px;max-width:780px}
 .pn-item{
@@ -453,7 +490,11 @@ html[data-theme="dark"] .hero-mask{
 
 /* ================= 页脚 ================= */
 .footer{border-top:1px solid var(--line);margin-top:80px;padding:34px 22px 40px;background:var(--surface)}
-body:not(.is-home) .footer{background:transparent}
+body:not(.is-home) .footer{
+  background:color-mix(in srgb,var(--bg) 66%,transparent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
 .footer-inner{max-width:1120px;margin:0 auto;text-align:center}
 .footer-main{margin:0;font-size:13px;color:var(--sub)}
 .footer-sub{margin:8px 0 0;font-size:12px;color:var(--sub);display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
