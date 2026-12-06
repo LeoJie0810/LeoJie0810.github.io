@@ -183,6 +183,7 @@
     if (ogUrl) ogUrl.setAttribute('content', url.href);
 
     document.body.classList.toggle('is-home', doc.body.classList.contains('is-home'));
+    void document.body.offsetHeight;
     setActiveNav(url);
 
     var menu = document.getElementById('menu');
