@@ -240,7 +240,7 @@
       theme: cfg.musicTheme || '#e8a45c',
       loop: 'all',
       order: 'list',
-      preload: 'metadata',
+      preload: 'none',
       volume: cfg.volume || 0.6,
       listFolded: true,
       listMaxHeight: '320px',

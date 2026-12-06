@@ -24,6 +24,7 @@
   --nav-h:66px;
   --page-bg:url('/media/bg-full-light.jpg');
   --hero-bg:url('/media/bg-full-light.jpg');
+  --hero-blur:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABMNDhEODBMRDxEVFBMXHTAfHRoaHToqLCMwRT1JR0Q9Q0FMVm1dTFFoUkFDX4JgaHF1e3x7SlyGkIV3j214e3b/2wBDARQVFR0ZHTgfHzh2T0NPdnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnb/wAARCAAkAEADASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAAMEAgUG/8QAIBAAAgICAgIDAAAAAAAAAAAAAAECAwQRBRIhYRMxQf/EABcBAQEBAQAAAAAAAAAAAAAAAAMBAAL/xAAZEQADAQEBAAAAAAAAAAAAAAAAAQIRMQP/2gAMAwEAAhEDEQA/APPKJpQHRrGxqOtOSdVmvjK40jFR6NpcIHWYcDouj0LlT6NpsIHAW4ls6tCpQNpCyEEPhBHMWZobDP0A3Q2I69dSZTDG7L6ORVyOjp4nJQ15Cu6Qk+aZqzH6/hNZWhmXyMW/BzrM7ZYumSvNIZZBE04oXPM2JllCpsNpEiNoAOiDYlWO3sADvgvn0xkSfZ+SaTYAWeEvotsXJgAgZ//Z");
   --page-veil:linear-gradient(180deg,rgba(236,226,211,.18) 0%,rgba(236,226,211,.26) 55%,rgba(236,226,211,.38) 100%);
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
@@ -47,6 +48,7 @@ html[data-theme="dark"]{
   --shadow-lg:0 26px 70px rgba(0,0,0,.55);
   --page-bg:url('/media/bg-full-dark.jpg');
   --hero-bg:url('/media/bg-full-dark.jpg');
+  --hero-blur:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABMNDhEODBMRDxEVFBMXHTAfHRoaHToqLCMwRT1JR0Q9Q0FMVm1dTFFoUkFDX4JgaHF1e3x7SlyGkIV3j214e3b/2wBDARQVFR0ZHTgfHzh2T0NPdnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnb/wAARCAAkAEADASIAAhEBAxEB/8QAGgAAAwEBAQEAAAAAAAAAAAAAAgMEAAEFBv/EAB0QAAMAAwADAQAAAAAAAAAAAAABAgMEERIhQRP/xAAXAQADAQAAAAAAAAAAAAAAAAAAAQID/8QAGREBAQEBAQEAAAAAAAAAAAAAAAECETEh/9oADAMBAAIRAxEAPwD5dSEpGKA5xldIpSd8ChYwvyF0JfAFyWPEBWMOhI5BclNQLcj6FMyhsyQrY4MnaMvq+R6EwOnD34efG4Xa+7P0z1qxpMSu3i4IuEM2NyW/RFe0POrSuZB1KE1INbAqs5ctRyJ0GjGKA5H4X7MYjXi8ehyt9ENmMGS16FsCjGLQ/9k=");
   --page-veil:linear-gradient(180deg,rgba(6,10,15,.26) 0%,rgba(6,10,15,.42) 55%,rgba(6,10,15,.72) 100%);
 }
 
@@ -69,10 +71,10 @@ body:not(.is-home){
   display:flex;
   flex-direction:column;
   background-color:var(--bg);
-  background-image:var(--page-veil), var(--page-bg);
+  background-image:var(--page-veil), var(--page-bg), var(--hero-blur);
   background-repeat:no-repeat;
-  background-size:cover, cover;
-  background-position:center top, center top;
+  background-size:cover, cover, cover;
+  background-position:center top, center top, center top;
   background-attachment:fixed, fixed;
 }
 body:not(.is-home) #main{flex:1 0 auto}
@@ -185,7 +187,7 @@ html[data-theme="dark"] .icon-btn .ico-sun{display:block}
 .hero{
   position:relative;min-height:min(86vh,720px);padding:calc(var(--nav-h) + 40px) 24px 90px;
   display:flex;align-items:center;justify-content:center;text-align:center;
-  background-image:var(--hero-bg);background-size:cover;background-position:center 72%;background-repeat:no-repeat;background-color:#0c1117;
+  background-image:var(--hero-bg),var(--hero-blur);background-size:cover,cover;background-position:center 72%,center 72%;background-repeat:no-repeat;background-color:#0c1117;
   overflow:hidden;
 }
 .hero-mask{
