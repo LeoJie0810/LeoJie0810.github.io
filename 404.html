@@ -11,20 +11,23 @@
   <meta property="og:url" content="https://leojie0810.github.io/404.html">
   <meta property="og:site_name" content="Leo&#39;s Blog">
   <link rel="icon" href="/media/favicon.png">
-  <link rel="preload" as="image" href="/media/bg-full-light.jpg">
-  <link rel="preload" as="image" href="/media/bg-full-dark.jpg">
-  <link rel="stylesheet" href="/css/main.css?v=20261206-9">
-  <link rel="stylesheet" href="/css/auth.css?v=20261206">
-  <link rel="stylesheet" href="/css/APlayer.min.css">
   <script>
     (function(){
       try {
         var t = localStorage.getItem('aurora_theme');
         var dark = t === 'dark' || ((!t || t === 'auto') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = dark ? '/media/bg-full-dark.jpg' : '/media/bg-full-light.jpg';
+        document.head.appendChild(link);
       } catch(e){}
     })();
   </script>
+  <link rel="stylesheet" href="/css/main.css?v=20261206-10">
+  <link rel="stylesheet" href="/css/auth.css?v=20261206">
+  <link rel="stylesheet" href="/css/APlayer.min.css">
   
 <meta name="generator" content="Hexo 7.3.0"></head>
 <body class="">
@@ -34,7 +37,7 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <img class="brand-avatar" src="/media/avatar.jpg" alt="avatar" loading="eager">
+      <img class="brand-avatar" src="/media/avatar-128.jpg" alt="avatar" loading="eager">
       <span class="brand-name">Leo&#39;s Blog</span>
     </a>
 
@@ -97,7 +100,7 @@
 
   
 <script src="/js/APlayer.min.js"></script>
-<script src="/js/music-data.js"></script>
+<script src="/js/music-data.js?v=20261206-10"></script>
 
 <script>
   window.AURORA = {
@@ -106,7 +109,7 @@
     volume: 0.6
   };
 </script>
-<script src="/js/main.js?v=20261205-4"></script>
+<script src="/js/main.js?v=20261206-10"></script>
 <script src="/js/spa.js?v=20261206-1"></script>
 <script src="/js/avatar.js"></script>
 <script src="/js/auth.js"></script>
