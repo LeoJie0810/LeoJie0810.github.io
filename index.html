@@ -22,10 +22,15 @@
         link.as = 'image';
         link.href = dark ? '/media/bg-full-dark.jpg' : '/media/hero-home-light.jpg';
         document.head.appendChild(link);
+        if (!dark && true && window.matchMedia && window.matchMedia('(max-width:768px)').matches) {
+          var m = document.createElement('link');
+          m.rel = 'preload'; m.as = 'image'; m.href = '/media/hero-home-light-m.jpg';
+          document.head.appendChild(m);
+        }
       } catch(e){}
     })();
   </script>
-  <link rel="stylesheet" href="/css/main.css?v=20261210-1">
+  <link rel="stylesheet" href="/css/main.css?v=20261210-2">
   <link rel="stylesheet" href="/css/auth.css?v=20261206">
   <link rel="stylesheet" href="/css/APlayer.min.css">
   
@@ -129,33 +134,6 @@
     </a>
     
   </div>
-</section>
-
-<section class="wrap">
-  <div class="section-head">
-    <h2>最新文章</h2>
-    <a class="more" href="/archives/">全部文章 →</a>
-  </div>
-
-  <div class="post-list">
-    
-    <article class="post-item">
-      <a class="post-item-link" href="/blog/hello-world/">
-        <div class="pi-main">
-          <div class="pi-meta">
-            <time>2026-10-05</time>
-            <span class="pi-cat">随笔</span>
-          </div>
-          <h3 class="pi-title">你好，世界</h3>
-          <p class="pi-excerpt">欢迎来到 Leo’s Blog ！ 这是博客换上新外观后的第一篇文章。本站基于 Hexo 7 与自研 Aurora 主题搭建，支持： 深色 &#x2F; 浅色模式切换（自动跟随系统） 首页快捷入口与文章卡片 文章目录导航与阅读进度条 字数统…</p>
-        </div>
-        <span class="pi-arrow">→</span>
-      </a>
-    </article>
-    
-  </div>
-
-  
 </section>
 
 <script>window.__SUBS__ = ["走好选择的路，别走选择好的路","记录学习、编程与生活","Welcome to Leo's Blog"];</script>

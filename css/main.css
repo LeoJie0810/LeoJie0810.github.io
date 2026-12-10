@@ -223,6 +223,76 @@ html[data-theme="light"] .hero::after{display:none}
 }
 html[data-theme="dark"] .hero-glow{display:none}
 
+/* ===== 首页：整屏固定，不滚动，只留四个入口 ===== */
+body.is-home{
+  height:100vh;height:100svh;
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  overscroll-behavior:none;
+}
+body.is-home #main{
+  flex:1 1 auto;min-height:0;
+  display:flex;flex-direction:column;
+}
+body.is-home .hero{
+  flex:1 1 auto;min-height:0;
+  padding:calc(var(--nav-h) + 24px) 24px clamp(56px,10vh,100px);
+}
+body.is-home .hero-inner{margin-bottom:clamp(0px,7vh,64px)}
+body.is-home .hero-glow{flex:0 0 0}
+body.is-home #cards{
+  flex:0 0 auto;width:100%;
+  padding-bottom:clamp(18px,3.6vh,42px);
+}
+body.is-home .card-grid{margin-top:clamp(-64px,-7vh,-40px)}
+body.is-home .feature-card{padding:22px 22px 20px}
+body.is-home .fc-arrow{margin-top:6px}
+body.is-home .footer,
+body.is-home .to-top{display:none}
+/* 首页卡片浮在日晕上：提亮卡面并加一道暖描边，避免与奶油色雾面糊在一起 */
+html[data-theme="light"] body.is-home .feature-card{
+  background:#fffaf2;
+  border-color:rgba(139,98,54,.18);
+  box-shadow:0 16px 36px rgba(122,86,48,.14),0 2px 6px rgba(122,86,48,.05);
+}
+/* 深色首页：把图片下缘拉长过渡到纯黑，避免一条亮边 */
+html[data-theme="dark"] body.is-home .hero::after{height:clamp(130px,22vh,230px)}
+/* 小屏换用雾化段更短的浅色图，避免 hero 被奶油雾糊满 */
+@media (max-width:768px){
+  html[data-theme="light"] .hero{background-image:url('/media/hero-home-light-m.jpg'),var(--hero-blur)}
+}
+
+@media (max-width:1339px){
+  body.is-home #cards{padding-bottom:84px}
+}
+
+@media (max-width:768px){
+  body.is-home .hero{padding:calc(var(--nav-h) + 16px) 18px 30px}
+  body.is-home .hero-inner{margin-bottom:0}
+  body.is-home .hero-eyebrow{margin-bottom:12px}
+  body.is-home .hero-sub{margin-top:14px}
+  body.is-home .hero-actions{margin-top:24px}
+  body.is-home .card-grid{margin-top:-28px;gap:12px}
+  body.is-home .feature-card{padding:16px 16px 14px;gap:4px}
+  body.is-home .fc-icon{width:34px;height:34px;border-radius:10px;margin-bottom:2px}
+  body.is-home .fc-icon svg{width:17px;height:17px}
+  body.is-home .fc-title{font-size:15px}
+  body.is-home .fc-desc{font-size:12px;line-height:1.5}
+  body.is-home .fc-arrow{margin-top:2px}
+}
+@media (max-height:720px){
+  body.is-home .feature-card{padding:14px 15px 12px;gap:3px}
+  body.is-home .fc-icon{width:30px;height:30px;border-radius:9px;margin-bottom:2px}
+  body.is-home .fc-icon svg{width:15px;height:15px}
+  body.is-home .fc-title{font-size:14.5px}
+  body.is-home .fc-desc{font-size:11.5px}
+  body.is-home .fc-arrow{display:none}
+  body.is-home .card-grid{gap:10px}
+  body.is-home .hero-eyebrow{margin-bottom:8px}
+  body.is-home .hero-sub{margin-top:10px}
+  body.is-home .hero-actions{margin-top:18px}
+}
+
 .hero::after{
   content:"";
   position:absolute;left:0;right:0;bottom:0;height:clamp(56px,7vh,76px);

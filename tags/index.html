@@ -22,10 +22,15 @@
         link.as = 'image';
         link.href = dark ? '/media/bg-full-dark.jpg' : '/media/bg-full-light.jpg';
         document.head.appendChild(link);
+        if (!dark && false && window.matchMedia && window.matchMedia('(max-width:768px)').matches) {
+          var m = document.createElement('link');
+          m.rel = 'preload'; m.as = 'image'; m.href = '/media/hero-home-light-m.jpg';
+          document.head.appendChild(m);
+        }
       } catch(e){}
     })();
   </script>
-  <link rel="stylesheet" href="/css/main.css?v=20261210-1">
+  <link rel="stylesheet" href="/css/main.css?v=20261210-2">
   <link rel="stylesheet" href="/css/auth.css?v=20261206">
   <link rel="stylesheet" href="/css/APlayer.min.css">
   
