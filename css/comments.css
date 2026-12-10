@@ -1,0 +1,112 @@
+/* ============================================
+   评论
+   配色全部走 main.css 的变量，深浅主题自动跟随
+   ============================================ */
+
+.cmt { margin-top: 40px; }
+
+.cmt-head {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.cmt-title {
+  margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.01em;
+}
+.cmt-count {
+  font-size: 13px; color: var(--sub); margin-left: 7px; font-weight: 500;
+}
+.cmt-hint { margin: 0; font-size: 12.5px; color: var(--sub); }
+
+/* 通用按钮 */
+.cmt-btn {
+  font: inherit; font-size: 13.5px; line-height: 1.2;
+  border-radius: 10px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink);
+  padding: 10px 17px; cursor: pointer;
+  transition: border-color .18s, color .18s, background .18s, filter .18s;
+}
+.cmt-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cmt-btn.cmt-primary {
+  background: var(--accent); border-color: var(--accent);
+  color: var(--accent-ink); font-weight: 600;
+}
+.cmt-btn.cmt-primary:hover { filter: brightness(1.07); color: var(--accent-ink); }
+.cmt-btn:disabled { opacity: .55; cursor: not-allowed; filter: none; }
+
+/* 未登录提示 */
+.cmt-login {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 20px 22px;
+}
+.cmt-login p { margin: 0; font-size: 13.5px; color: var(--sub); line-height: 1.75; }
+
+/* 编辑器 */
+.cmt-editor {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 16px 18px;
+}
+.cmt-me { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+.cmt-me img {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--surface-2); object-fit: cover;
+}
+.cmt-me b { font-size: 13px; font-weight: 600; }
+
+.cmt-input {
+  width: 100%; box-sizing: border-box; display: block;
+  min-height: 78px; resize: vertical;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--ink);
+  padding: 11px 13px; font: inherit; font-size: 14px; line-height: 1.75;
+  outline: none; transition: border-color .18s;
+}
+.cmt-input:focus { border-color: var(--accent); }
+.cmt-input::placeholder { color: var(--sub); opacity: .75; }
+
+.cmt-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 10px;
+}
+.cmt-tip { font-size: 12.5px; color: var(--sub); min-height: 16px; }
+.cmt-tip.ok { color: #2f7d5c; }
+.cmt-tip.err { color: #b23b3b; }
+
+/* 列表 */
+.cmt-list { margin-top: 18px; }
+.cmt-item {
+  display: flex; gap: 12px; padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.cmt-item:first-child { border-top: 0; }
+.cmt-ava {
+  width: 38px; height: 38px; border-radius: 50%; flex: none;
+  background: var(--surface-2); object-fit: cover;
+}
+.cmt-main { min-width: 0; flex: 1; }
+.cmt-meta { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+.cmt-name { font-size: 13.5px; font-weight: 600; }
+.cmt-time { font-size: 12px; color: var(--sub); }
+.cmt-del {
+  margin-left: auto; border: 0; background: transparent;
+  color: var(--sub); font: inherit; font-size: 12px;
+  padding: 2px 7px; border-radius: 6px; cursor: pointer;
+}
+.cmt-del:hover { color: #b23b3b; background: rgba(178, 59, 59, .09); }
+.cmt-body {
+  margin: 6px 0 0; font-size: 14.5px; line-height: 1.85;
+  color: var(--ink-2); white-space: pre-wrap; word-break: break-word;
+}
+.cmt-empty {
+  margin: 0; padding: 24px 0; text-align: center;
+  font-size: 13.5px; color: var(--sub);
+}
+
+@media (max-width: 600px) {
+  .cmt { margin-top: 30px; }
+  .cmt-item { gap: 10px; padding: 14px 0; }
+  .cmt-ava { width: 32px; height: 32px; }
+  .cmt-login { padding: 16px; }
+  .cmt-editor { padding: 14px; }
+}

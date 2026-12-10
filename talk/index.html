@@ -32,6 +32,7 @@
   </script>
   <link rel="stylesheet" href="/css/main.css?v=20261210-2">
   <link rel="stylesheet" href="/css/auth.css?v=20261206">
+  <link rel="stylesheet" href="/css/comments.css?v=20261210-1">
   <link rel="stylesheet" href="/css/APlayer.min.css">
   
 <meta name="generator" content="Hexo 7.3.0"></head>
@@ -86,6 +87,41 @@
   </div>
   <div class="page-content prose"><p>有什么想说的，欢迎留言。</p>
 </div>
+  
+  
+<section class="cmt" id="comments" data-page="/talk/">
+  <div class="cmt-head">
+    <h2 class="cmt-title">评论<span class="cmt-count" id="cmtCount"></span></h2>
+    <p class="cmt-hint" id="cmtHint">登录后才能发表评论</p>
+  </div>
+
+  <!-- 未登录 -->
+  <div class="cmt-login" id="cmtLogin" hidden>
+    <p>登录后就能在这里发言，账号全站通用。</p>
+    <button class="cmt-btn cmt-primary" id="cmtLoginBtn" type="button">登录 / 注册</button>
+  </div>
+
+  <!-- 已登录 -->
+  <div class="cmt-editor" id="cmtEditor" hidden>
+    <div class="cmt-me">
+      <img id="cmtAva" alt="" width="32" height="32">
+      <b id="cmtMeName">我</b>
+    </div>
+    <textarea class="cmt-input" id="cmtText" rows="3" maxlength="800"
+              placeholder="说点什么…（最多 800 字，Ctrl+Enter 发送）"></textarea>
+    <div class="cmt-bar">
+      <span class="cmt-tip" id="cmtTip"></span>
+      <button class="cmt-btn cmt-primary" id="cmtSubmit" type="button">发表评论</button>
+    </div>
+  </div>
+
+  <div class="cmt-list" id="cmtList">
+    <p class="cmt-empty">加载中…</p>
+  </div>
+</section>
+<script src="/js/comments.js?v=20261210-1"></script>
+
+  
 </section>
 
 </main>
