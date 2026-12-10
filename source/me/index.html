@@ -106,6 +106,16 @@
   var body = document.getElementById("pgBody");
 
   var me = null, prof = null, isOwner = false, canEdit = false;
+  var adminIds = null;
+
+  /* 谁是管理员（admin_ids() 只返回 uuid，公开可读），用来加角标 */
+  function ensureAdminIds(){
+    if (adminIds) return Promise.resolve(adminIds);
+    return sb.rpc("admin_ids")
+      .then(function(r){ adminIds = (r && !r.error && r.data) || []; return adminIds; })
+      .catch(function(){ adminIds = []; return adminIds; });
+  }
+  function isAdminProfile(id){ return !!(adminIds && id && adminIds.indexOf(id) >= 0); }
 
   function esc(s){
     return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -154,7 +164,7 @@
     body.innerHTML =
       '<div class="pg-head">' +
         avatarHtml(prof.avatar_url, name) +
-        '<div><h1 class="pg-name">' + esc(name) + '</h1><p class="pg-user">@' + esc(prof.username || "") + '</p></div>' +
+        '<div><h1 class="pg-name">' + esc(name) + (isAdminProfile(prof.id) ? '<span class="lbadge">管理员</span>' : '') + '</h1><p class="pg-user">@' + esc(prof.username || "") + '</p></div>' +
       '</div>' +
       (bio ? '<p class="pg-bio">' + esc(bio) + '</p>' : '<p class="pg-bio empty">还没有写签名</p>') +
       '<div class="pg-meta">' +
@@ -255,7 +265,8 @@
   }
 
   function load(){
-    sb.auth.getSession().then(function(r){
+    Promise.all([ensureAdminIds().catch(function(){}), sb.auth.getSession()]).then(function(all){
+      var r = all[1];
       me = (r && r.data && r.data.session && r.data.session.user) || null;
       if (!uParam && !me){ renderLogin(); return; }
       var q = sb.from("profiles").select("id,username,nickname,bio,avatar_url,created_at");

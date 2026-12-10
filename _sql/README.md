@@ -9,6 +9,7 @@
 3. `study-data-bucket.sql` —— 私有 bucket `study-data`（题库从公开文件改成登录后可下载）
 4. `comments.sql` —— 评论表 `comments`（匿名可读、登录可发、只能删自己的）
 5. `comments-admin.sql` —— 让管理员能删除任意一条评论
+6. `admin-badge.sql` —— 公开的 admin_ids()，让访客也能看到「管理员」角标
 
 > `study-progress.sql` 里「管理员可读全部」这条策略依赖 `is_admin()`。如果先跑它，只会 `raise notice`
 > 跳过这一条，不报错；等 1 跑完再跑一次 2 就补上了。

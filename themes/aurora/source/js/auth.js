@@ -33,6 +33,19 @@
   var uiReady = false;
   var mode = "signin";   /* signin | signup */
 
+  /* ---------- 管理员判定（按用户 id 缓存，避免每次刷新都打一次 RPC） ---------- */
+  var adminCache = {};
+  function isAdminUser(){
+    if (!client || !currentUser) return Promise.resolve(false);
+    var uid = currentUser.id;
+    if (Object.prototype.hasOwnProperty.call(adminCache, uid)) return Promise.resolve(adminCache[uid]);
+    return client.rpc("is_admin").then(function(res){
+      var ok = !!(res && !res.error && res.data === true);
+      adminCache[uid] = ok;
+      return ok;
+    }).catch(function(){ adminCache[uid] = false; return false; });
+  }
+
   /* ---------- Supabase SDK 懒加载 ---------- */
   function ensureLib(){
     if (window.supabase && window.supabase.createClient) return Promise.resolve(true);
@@ -228,6 +241,7 @@
   function refreshNav(){
     var btn = document.getElementById("authBtn");
     var name = document.getElementById("authName");
+    var badge = document.getElementById("authBadge");
     if (!btn) return;
     if (currentUser){
       btn.classList.add("on");
@@ -237,6 +251,14 @@
       btn.classList.remove("on");
       btn.title = "登录 / 注册";
       if (name) name.textContent = "登录";
+    }
+    if (badge){
+      if (currentUser){
+        badge.hidden = true;
+        isAdminUser().then(function(ok){ if (badge) badge.hidden = !ok; });
+      } else {
+        badge.hidden = true;
+      }
     }
   }
 
@@ -263,7 +285,7 @@
         '<div id="laProfile" hidden>' +
           '<div class="la-userline">' +
             '<img class="la-ava" id="laAva" alt="头像" hidden>' +
-            '<div class="la-usertxt"><b id="laNick2">—</b><span class="la-uname" id="laUser2">@—</span></div>' +
+            '<div class="la-usertxt"><b id="laNick2">—</b><span class="lbadge" id="laBadge" hidden>管理员</span><span class="la-uname" id="laUser2">@—</span></div>' +
           '</div>' +
           '<div class="la-info"><b id="laMail">—</b><span id="laStatus">已登录</span></div>' +
           '<div class="la-actions"><a class="la-btn" id="laMe" href="/me/">我的主页</a><button class="la-btn" id="laLogout">退出登录</button></div>' +
@@ -444,6 +466,11 @@
     if (n2) n2.textContent = currentUser ? displayName() : "—";
     var u2 = document.getElementById("laUser2");
     if (u2) u2.textContent = (profile && profile.username) ? ("@" + profile.username) : "@—";
+    var bd = document.getElementById("laBadge");
+    if (bd){
+      bd.hidden = true;
+      isAdminUser().then(function(ok){ if (bd) bd.hidden = !ok; });
+    }
     var ava = document.getElementById("laAva");
     var au = avatarUrl();
     if (ava){
@@ -631,6 +658,7 @@
     user: function(){ return currentUser; },
     session: function(){ return currentSession; },
     profile: function(){ return profile; },
+    isAdmin: function(){ return isAdminUser(); },
     refreshProfile: function(){ return loadProfile(); },
     onChange: function(fn){
       if (typeof fn !== "function") return;
