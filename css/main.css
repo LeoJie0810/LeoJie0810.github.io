@@ -715,6 +715,9 @@ body:not(.is-home) .footer{
   .to-top{right:12px;bottom:84px}
   .aplayer.aplayer-fixed{max-width:70px;left:0!important;right:auto!important;bottom:16px!important}
 }
+/* hidden 属性必须能压住组件自己的 display（.lbadge/.cmt-login 这类用了 flex 的） */
+[hidden]{display:none!important}
+
 /* ---------- 管理员角标 ---------- */
 .lbadge{
   display:inline-flex;align-items:center;justify-content:center;
