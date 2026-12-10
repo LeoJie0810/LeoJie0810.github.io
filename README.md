@@ -124,6 +124,27 @@ ffmpeg -i "原文件.mp3" -map 0:a -c:a libmp3lame -b:a 192k -id3v2_version 3 -m
 改题库 = 在 Supabase Dashboard → Storage → `study-data` 里覆盖同名文件，**不需要重新部署网站**。
 本地原始备份在 `_archive/study-data-originals/`（`data.js` / `drill.js` 外面包了 `window.X = {...}`，上传前要剥成纯 JSON）。
 
+## 评论
+
+文章页和留言板（`/talk/`）都有评论区，数据在 Supabase 的 `comments` 表（脚本见 `_sql/comments.sql`）。
+
+- **谁都能看**，匿名也能读；
+- **登录后才能发**，只能删自己的；
+- 评论会显示对方昵称和头像（读 `profiles` 表，没上传头像就用昵称生成的渐变字母头像）；
+- 换页是 PJAX，评论块在 `theme.comments` 里配置，`pages` 列表决定哪些独立页面也开评论。
+
+开关在 `themes/aurora/_config.yml`：
+
+```yaml
+comments:
+  enable: true
+  posts: true     # 所有文章页
+  pages:          # 额外开启的独立页面（对应 page.path，不含 index.html）
+    - talk
+```
+
+**管理评论**：直接去 Supabase → Table Editor → `comments` 删行。要在站内做管理员删除，得再加一条
+「管理员可删任意评论」的策略（`using (public.is_admin())`）。
 ## 许可
 
 文章与图片版权归作者所有；主题和页面代码可自行取用。

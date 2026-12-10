@@ -44,6 +44,13 @@ live2d:
   width: 150
   height: 300
 
+# 评论（匿名可读，登录后才能发言；数据在 Supabase 的 comments 表）
+comments:
+  enable: true
+  posts: true        # 所有文章页都开
+  pages:             # 额外开启评论的独立页面（对应 page.path，不含 index.html）
+    - talk
+
 # 首页快捷入口卡片
 cards:
   - title: 文章归档

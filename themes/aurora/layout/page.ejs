@@ -52,5 +52,11 @@
     <% if (page.date) { %><p class="page-desc"><%= page.date.format('YYYY-MM-DD') %></p><% } %>
   </div>
   <div class="page-content prose"><%- page.content %></div>
+  <% if (theme.comments && theme.comments.enable) {
+       var cmpPath = String(page.path || '').replace(/index\.html$/, '').replace(/\/+$/, '');
+       var cmpList = theme.comments.pages || [];
+       if (cmpList.indexOf(cmpPath) >= 0) { %>
+  <%- partial('_partial/comments') %>
+  <% } } %>
 </section>
 <% } %>

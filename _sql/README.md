@@ -7,6 +7,7 @@
 1. `admin-rls.sql` —— 管理员名单表 `admins` + `is_admin()` 函数 + 管理员读取进度表/学习进度表的策略
 2. `study-progress.sql` —— 通用学习进度表
 3. `study-data-bucket.sql` —— 私有 bucket `study-data`（题库从公开文件改成登录后可下载）
+4. `comments.sql` —— 评论表 `comments`（匿名可读、登录可发、只能删自己的）
 
 > `study-progress.sql` 里「管理员可读全部」这条策略依赖 `is_admin()`。如果先跑它，只会 `raise notice`
 > 跳过这一条，不报错；等 1 跑完再跑一次 2 就补上了。

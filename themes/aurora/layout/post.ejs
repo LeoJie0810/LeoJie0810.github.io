@@ -40,6 +40,10 @@
       <a class="pn-item align-right" href="<%= url_for(page.next.path) %>"><span class="pn-label">下一篇 →</span><span class="pn-title"><%= page.next.title %></span></a>
     <% } %>
   </div>
+
+<% if (theme.comments && theme.comments.enable && theme.comments.posts !== false) { %>
+<%- partial('_partial/comments') %>
+<% } %>
 </article>
 
 <div class="toc-html-source" aria-hidden="true"><%- toc(page.content) %></div>
