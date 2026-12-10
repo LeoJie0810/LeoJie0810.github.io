@@ -55,7 +55,7 @@ cards:
     link: /categories/
     icon: tag
   - title: 关于我
-    desc: 嵌入式 · 机器人 · 前端
+    desc: 硬件/软件开发·Web前端
     link: /about/
     icon: user
   - title: 留言板
