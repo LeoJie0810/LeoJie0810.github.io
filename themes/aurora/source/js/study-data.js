@@ -74,7 +74,7 @@
     var m = (err && (err.message || err.error_description)) || '';
     if (/未登录/.test(m)) return '请先登录后再打开这个页面。';
     if (/JWT|token|401|403/i.test(m)) return '登录状态失效了，请刷新页面重新登录。';
-    if (/not found|does not exist/i.test(m)) return '题库还没上传到云端，请联系站长。';
+    if (/not found|does not exist|NoSuchKey/i.test(m)) return '题库读不到：文件没上传，或当前账号没有读取权限。';
     if (/bucket/i.test(m)) return '题库存储还没配置好，请联系站长。';
     return '题库加载失败：' + (m || '未知错误');
   }

@@ -100,9 +100,26 @@ ffmpeg -i "原文件.mp3" -map 0:a -c:a libmp3lame -b:a 192k -id3v2_version 3 -m
 
 ### 门禁的真实强度
 
-`/study/` 的保护是**前端遮罩**：未登录时 `body` 被 `visibility:hidden` 挡住，但 HTML、`drill.js`、
-`data.js` 这些文件本身仍然是公开可下载的（题库和答案都在里面）。它只防「随手点进来」，
-不防有人直接抓文件。要真正防扒，得把题库挪到 Supabase（private bucket 或带 RLS 的表）再按需取。
+`/study/` 的保护是**前端遮罩**：未登录时 `body` 被 `visibility:hidden` 挡住。HTML、JS 这些文件本身
+仍然是公开的（页面骨架谁都能看），但**题目和答案不在 HTML 里** —— 它们存在 Supabase 私有 bucket，
+登录后才由 `/js/study-data.js` 下载，所以匿名用户拿不到题库内容。
+
+> 已知残留：模电的 `study/img/`（488 张）和 `study/figq/`（236 张原题截图）仍是公开图片。
+> 没有 JSON 无法把图文对应起来，但图片本身能单独下载。要彻底堵需要把图也搬进私有 bucket。
+
+### 题库在哪里、怎么改
+
+4 个题库不再是静态文件，存在 Supabase 私有 bucket `study-data`，页面通过 `/js/study-data.js` 在登录后下载：
+
+| bucket 里的文件名 | 模块 | 页面 |
+|---|---|---|
+| `maogai.json` | 毛概刷题 286 题 | `/study/maogai_quiz/` |
+| `gailyulun.json` | 概率论知识树 + 精练 | `/study/gailyulun_review/` |
+| `modian.json` | 模电 411 题 | `/study/modian_review/` |
+| `shudian.json` | 数电 57 题 | `/study/shudian_review/` |
+
+改题库 = 在 Supabase Dashboard → Storage → `study-data` 里覆盖同名文件，**不需要重新部署网站**。
+本地原始备份在 `_archive/study-data-originals/`（`data.js` / `drill.js` 外面包了 `window.X = {...}`，上传前要剥成纯 JSON）。
 
 ## 许可
 
