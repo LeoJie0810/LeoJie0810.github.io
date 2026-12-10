@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>毛概刷题 · 2023版《概论》</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer"><script src="/js/study-guard.js?v=2"></script>
+<meta name="referrer" content="no-referrer"><script src="/js/study-guard.js?v=2"></script><script src="/js/study-data.js"></script>
 <script>
 (function(){try{var t=localStorage.getItem('aurora_theme');var d=t==='dark'||((!t||t==='auto')&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();
 </script>
@@ -664,14 +664,11 @@ footer a{color:var(--sub)}
 
   /* ---------- 数据加载 ---------- */
   function loadData(){
-    fetch("./quiz_data.json", {cache: "no-cache"})
-      .then(function(r){
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
+    /* 题库在 Supabase 私有 bucket 里，登录后由 study-data.js 取回 */
+    LeoStudyData.load("maogai.json")
       .then(function(d){ init(d); })
       .catch(function(err){
-        el.qArea.innerHTML = '<div class="empty">题库加载失败：' + err.message + '<br>请刷新页面重试</div>';
+        el.qArea.innerHTML = '<div class="empty">' + LeoStudyData.errText(err) + '<br>请刷新页面重试</div>';
       });
   }
 

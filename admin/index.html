@@ -198,6 +198,7 @@
 
 <script src="/js/avatar.js"></script>
 <script src="/js/auth.js"></script>
+<script src="/js/study-data.js"></script>
 <script>
 (function(){
   "use strict";
@@ -211,8 +212,8 @@
 
   function loadChapters(){
     if (chaptersPromise) return chaptersPromise;
-    chaptersPromise = fetch("/study/maogai_quiz/quiz_data.json", {cache: "no-cache"})
-      .then(function(r){ return r.ok ? r.json() : null; })
+    /* 题库在 Supabase 私有 bucket，登录后取回；拿不到也不影响主表格 */
+    chaptersPromise = LeoStudyData.load("maogai.json")
       .then(function(d){
         ((d && d.chapters) || []).forEach(function(c){ chapterNames[c.id] = c.name; });
         if (loaded && rows.length) render();

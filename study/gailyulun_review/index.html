@@ -128,7 +128,7 @@ body[data-theme="night"] .la-mask{--la-bg:#27332f;--la-soft:#2f3e38;--la-ink:#e3
 @media(max-width:760px){header .head-tag{display:none}.head-tools{gap:8px}.syncacc{max-width:118px;font-size:11px;padding:5px 8px}.prog{margin:0 16px 13px;padding:10px 12px}.marks{padding-top:9px}.mk{width:19px;height:19px}.dmarks{gap:6px}}
 </style>
 <script src="../assets/katex/katex.min.js"></script>
-<script src="drill.js"></script>
+<script src="/js/study-data.js"></script>
 <script src="/js/auth.js"></script>
 <script>
 const chapters=[
@@ -419,5 +419,23 @@ function showGuide(){crumb.textContent=' / 复习速查';detail.innerHTML=`<div 
 document.addEventListener('click',e=>{const mk=e.target.closest('[data-mark]');if(!mk)return;e.preventDefault();toggleMark(Number(mk.dataset.i),Number(mk.dataset.j),mk.dataset.mark)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-view="guide"]'))showGuide()});
 document.addEventListener('click',e=>{let ch=e.target.closest('[data-ch]'),n=e.target.closest('[data-node]'),o=e.target.closest('[data-over]'),mode=e.target.closest('[data-mode]'),view=e.target.closest('[data-view]'),size=e.target.closest('[data-size]'),read=e.target.closest('[data-read]');if(ch){let i=+ch.dataset.ch;open.has(i)?open.delete(i):open.add(i);draw()}if(n){let [i,j]=n.dataset.node.split(',').map(Number);show(i,j);if(matchMedia('(max-width:760px)').matches)document.querySelector('.reader').scrollIntoView({behavior:'smooth'})}if(o){let i=+o.dataset.over;open.add(i);show(i,0)}if(mode){treeMode=mode.dataset.mode;draw()}if(view){if(view.dataset.view==='routes')showRoutes();if(view.dataset.view==='relations')showRelations();if(view.dataset.view==='continuous')readChapter(selected?selected[0]:0)}if(size){readScale=Math.max(.85,Math.min(1.4,Math.round((readScale+Number(size.dataset.size)*.1)*100)/100));detail.style.setProperty('--read-scale',readScale)}if(read)readChapter(+read.dataset.read)});document.getElementById('expand').onclick=()=>{chapters.forEach((_,i)=>open.add(i));draw()};document.getElementById('collapse').onclick=()=>{open.clear();search.value='';draw()};document.getElementById('home').onclick=overview;search.addEventListener('input',draw);overview();initAccount();
-</script></body></html>
+</script>
+<script>
+/* 题库（题干+答案）在 Supabase 私有 bucket 里，登录后取回；drillHtml 是惰性读取 window.DRILL 的 */
+(function(){
+  if (!window.LeoStudyData) return;
+  LeoStudyData.load('gailyulun.json').then(function(d){
+    window.DRILL = d;
+    try { if (typeof selected !== 'undefined' && selected) show(selected[0], selected[1]); } catch(e){}
+  }).catch(function(err){
+    console.warn('[study] ' + LeoStudyData.errText(err));
+    var tip = document.createElement('div');
+    tip.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;' +
+      'padding:10px 18px;border-radius:10px;background:#b23b3b;color:#fff;font:13px/1.6 -apple-system,Segoe UI,sans-serif';
+    tip.textContent = LeoStudyData.errText(err);
+    document.body.appendChild(tip);
+  });
+})();
+</script>
+</body></html>
 

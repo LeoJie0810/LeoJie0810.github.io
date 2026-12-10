@@ -288,10 +288,10 @@
 </main>
 
 <script src="../assets/katex/katex.min.js"></script>
-<script src="data.js"></script>
+<script src="/js/study-data.js"></script>
 <script>
 (function(){
-  var D = window.SHUDIAN_DATA || {knowledge:[],questions:[]};
+  function boot(D){
   var QS = D.questions, KB = D.knowledge;
   var TYPE = {blank:'填空', choice:'选择', answer:'解答'};
   var STARS = {'小':'★','中':'★★','大':'★★★'};
@@ -776,6 +776,13 @@
   render(true);
   restoreRemote();
   pushProgress();
+  }
+
+  LeoStudyData.load('shudian.json').then(boot).catch(function(err){
+    var box = document.getElementById('qlist');
+    if (box) box.innerHTML = '<div style="padding:44px 20px;text-align:center;color:var(--muted);line-height:1.9">' +
+      LeoStudyData.errText(err) + '<br>请刷新页面重试</div>';
+  });
 })();
 </script>
 </body>
