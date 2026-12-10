@@ -90,6 +90,6 @@ theme: aurora
 # git-incremental：只镜像变化文件，避免每次清空 .deploy_git 产生大量回收站记录
 deploy:
   type: git-incremental
-  repo: git@github.com:LeoJie0810/leojie0810.github.io.git
+  repo: git@github.com:LeoJie0810/LeoJie0810.github.io.git
   branch: main
   message: update
