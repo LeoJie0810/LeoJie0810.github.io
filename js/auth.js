@@ -285,7 +285,7 @@
         '<div id="laProfile" hidden>' +
           '<div class="la-userline">' +
             '<img class="la-ava" id="laAva" alt="头像" hidden>' +
-            '<div class="la-usertxt"><b id="laNick2">—</b><span class="lbadge" id="laBadge" hidden>管理员</span><span class="la-uname" id="laUser2">@—</span></div>' +
+            '<div class="la-usertxt"><span class="la-namerow"><b id="laNick2">—</b><span class="lbadge" id="laBadge" hidden>管理员</span></span><span class="la-uname" id="laUser2">@—</span></div>' +
           '</div>' +
           '<div class="la-info"><b id="laMail">—</b><span id="laStatus">已登录</span></div>' +
           '<div class="la-actions"><a class="la-btn" id="laMe" href="/me/">我的主页</a><button class="la-btn" id="laLogout">退出登录</button></div>' +

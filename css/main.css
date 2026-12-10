@@ -727,6 +727,11 @@ body:not(.is-home) .footer{
   vertical-align:1px;white-space:nowrap;
 }
 .lbadge-nav{height:16px;padding:0 5px;font-size:10px;margin-left:5px}
+/* 深色导航（内页 · 首页未滚动的 Hero 上）用白字，否则深橙角标会糊在深色背景里 */
+body:not(.is-home) .nav .lbadge-nav,
+body.is-home .nav:not(.scrolled) .lbadge-nav{
+  background:rgba(255,255,255,.20);color:#fff;
+}
 
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}

@@ -17,6 +17,14 @@
 body.is-home .nav:not(.scrolled) .auth-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff}
 body.is-home .nav:not(.scrolled) .auth-btn:hover{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.5)}
 
+/* 内页：导航是深色玻璃，按钮也得跟着变浅，否则浅色药丸看着像「选中」状态 */
+body:not(.is-home) .nav .auth-btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24);color:#fff}
+body:not(.is-home) .nav .auth-btn:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.46);color:#fff}
+body:not(.is-home) .nav .auth-btn.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24);color:#fff}
+
+/* 弹窗里昵称 + 角标同一行 */
+.la-namerow{display:flex;align-items:center;gap:7px;min-width:0}
+
 @media (max-width:720px){
   .auth-btn{padding:0;width:36px;justify-content:center}
   .auth-btn .auth-name{display:none}
