@@ -32,7 +32,7 @@
   var elSubmit  = document.getElementById('cmtSubmit');
   var elList    = document.getElementById('cmtList');
 
-  var sb = null, me = null, busy = false, isAdmin = false;
+  var sb = null, me = null, busy = false, isAdmin = false, adminIds = null;
 
   /* 页面被 PJAX 换掉之后，旧实例的回调直接失效 */
   function alive() { return !!(document.body && document.body.contains(root)); }
@@ -128,6 +128,14 @@
       time.dateTime = r.created_at || '';
 
       meta.appendChild(name);
+
+      if (isAdminAuthor(r.user_id)) {
+        var bd = document.createElement('span');
+        bd.className = 'lbadge';
+        bd.textContent = '管理员';
+        meta.appendChild(bd);
+      }
+
       meta.appendChild(time);
 
       if (isAdmin || (me && r.user_id === me.id)) {
@@ -150,6 +158,24 @@
       item.appendChild(main);
       elList.appendChild(item);
     });
+  }
+
+  /* 谁是管理员：admin_ids() 只返回 uuid，公开可读 */
+  function loadAdminIds() {
+    if (adminIds) return Promise.resolve(adminIds);
+    if (!sb) return Promise.resolve([]);
+    return sb.rpc('admin_ids')
+      .then(function (res) {
+        adminIds = (res && !res.error && res.data) ? res.data : [];
+        return adminIds;
+      })
+      .catch(function () { adminIds = []; return adminIds; });
+  }
+
+  function isAdminAuthor(uid) {
+    if (adminIds && adminIds.indexOf(uid) >= 0) return true;
+    /* 兜底：admin_ids() 还没建/调用失败时，至少让管理员自己的角标显示出来 */
+    return !!(isAdmin && me && uid === me.id);
   }
 
   /* ---------- 读 ---------- */
@@ -178,7 +204,9 @@
       .limit(300)
       .then(function (res) {
         if (res && res.error) throw res.error;
-        return withProfiles((res && res.data) || []);
+        var rows = (res && res.data) || [];
+        /* 先拿到管理员名单，再渲染，角标才不会慢一拍 */
+        return loadAdminIds().then(function () { return withProfiles(rows); });
       })
       .then(function (rows) { render(rows); })
       .catch(function (e) {
