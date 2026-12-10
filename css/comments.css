@@ -3,7 +3,22 @@
    配色全部走 main.css 的变量，深浅主题自动跟随
    ============================================ */
 
-.cmt { margin-top: 40px; }
+/* hidden 必须压住组件内部的 display：
+   .cmt-login 用了 display:flex，作者样式优先级高于浏览器默认的 [hidden]{display:none}，
+   不加这条的话「登录后才能评论」的框在任何状态都会显示。 */
+.cmt [hidden] { display: none !important; }
+
+/* 卡片：和正文卡片保持一致 */
+.cmt {
+  margin-top: 30px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px 32px 24px;
+  box-shadow: var(--shadow);
+}
+/* 文章页里与正文同宽，不侵入右侧目录 */
+.post-page .cmt { max-width: 780px; }
 
 .cmt-head {
   display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
@@ -33,18 +48,18 @@
 .cmt-btn.cmt-primary:hover { filter: brightness(1.07); color: var(--accent-ink); }
 .cmt-btn:disabled { opacity: .55; cursor: not-allowed; filter: none; }
 
-/* 未登录提示 */
+/* 未登录提示：卡片内用「凹下去」的底色 */
 .cmt-login {
   display: flex; align-items: center; justify-content: space-between;
   gap: 16px; flex-wrap: wrap;
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--radius-sm); padding: 20px 22px;
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 18px 20px;
 }
 .cmt-login p { margin: 0; font-size: 13.5px; color: var(--sub); line-height: 1.75; }
 
 /* 编辑器 */
 .cmt-editor {
-  background: var(--surface); border: 1px solid var(--line);
+  background: var(--bg); border: 1px solid var(--line);
   border-radius: var(--radius-sm); padding: 16px 18px;
 }
 .cmt-me { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
@@ -58,7 +73,7 @@
   width: 100%; box-sizing: border-box; display: block;
   min-height: 78px; resize: vertical;
   border: 1px solid var(--line); border-radius: 10px;
-  background: var(--bg); color: var(--ink);
+  background: var(--surface); color: var(--ink);
   padding: 11px 13px; font: inherit; font-size: 14px; line-height: 1.75;
   outline: none; transition: border-color .18s;
 }
@@ -79,7 +94,7 @@
   display: flex; gap: 12px; padding: 16px 0;
   border-top: 1px solid var(--line);
 }
-.cmt-item:first-child { border-top: 0; }
+.cmt-item:first-child { border-top: 0; padding-top: 4px; }
 .cmt-ava {
   width: 38px; height: 38px; border-radius: 50%; flex: none;
   background: var(--surface-2); object-fit: cover;
@@ -99,14 +114,18 @@
   color: var(--ink-2); white-space: pre-wrap; word-break: break-word;
 }
 .cmt-empty {
-  margin: 0; padding: 24px 0; text-align: center;
+  margin: 0; padding: 22px 0; text-align: center;
   font-size: 13.5px; color: var(--sub);
 }
 
+@media (max-width: 900px) {
+  .post-page .cmt { max-width: none; }
+}
+
 @media (max-width: 600px) {
-  .cmt { margin-top: 30px; }
+  .cmt { margin-top: 24px; padding: 20px 18px 16px; }
   .cmt-item { gap: 10px; padding: 14px 0; }
   .cmt-ava { width: 32px; height: 32px; }
-  .cmt-login { padding: 16px; }
-  .cmt-editor { padding: 14px; }
+  .cmt-login { padding: 15px 16px; }
+  .cmt-editor { padding: 13px 14px; }
 }
