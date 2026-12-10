@@ -1,0 +1,45 @@
+<%
+  var words = (page.content || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '').length;
+%>
+<article class="post-page">
+  <div class="post-head">
+    <a class="back-link" href="<%= url_for('/archives/') %>">← 返回文章列表</a>
+    <h1 class="post-title"><%= page.title %></h1>
+    <div class="post-meta">
+      <time><%= page.date.format('YYYY-MM-DD') %></time>
+      <% if (page.categories && page.categories.length) { %>
+        <span class="sep">·</span>
+        <% page.categories.each(function(c){ %><a class="chip" href="<%= url_for(c.path) %>"><%= c.name %></a><% }); %>
+      <% } %>
+      <span class="sep">·</span><span><%= words %> 字</span>
+    </div>
+  </div>
+
+  <div class="post-body-grid">
+    <div class="post-content" id="postContent"><%- page.content %></div>
+    <aside class="post-aside">
+      <div class="toc-card">
+        <p class="toc-title">目录</p>
+        <div class="toc-body" id="tocBody"></div>
+        <div class="toc-wrap" id="tocInner"></div>
+      </div>
+    </aside>
+  </div>
+
+  <% if (page.tags && page.tags.length) { %>
+  <div class="post-tags">
+    <% page.tags.each(function(t){ %><a class="chip" href="<%= url_for(t.path) %>">#<%= t.name %></a><% }); %>
+  </div>
+  <% } %>
+
+  <div class="post-nav">
+    <% if (page.prev) { %>
+      <a class="pn-item" href="<%= url_for(page.prev.path) %>"><span class="pn-label">← 上一篇</span><span class="pn-title"><%= page.prev.title %></span></a>
+    <% } else { %><span class="pn-item empty"></span><% } %>
+    <% if (page.next) { %>
+      <a class="pn-item align-right" href="<%= url_for(page.next.path) %>"><span class="pn-label">下一篇 →</span><span class="pn-title"><%= page.next.title %></span></a>
+    <% } %>
+  </div>
+</article>
+
+<div class="toc-html-source" aria-hidden="true"><%- toc(page.content) %></div>

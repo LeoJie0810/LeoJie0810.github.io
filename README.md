@@ -1,0 +1,98 @@
+# Leo's Blog
+
+个人博客：**Hexo 7.3 + 自研 Aurora 主题**，静态托管在 GitHub Pages。
+在此之上挂了一层 Supabase 账号体系，用来承载「学习空间」里的复习 / 刷题工具。
+
+- 线上地址：<https://leojie0810.github.io>
+- 部署仓库（产物，勿手改）：`git@github.com:LeoJie0810/leojie0810.github.io.git`
+
+---
+
+## 技术栈
+
+| 层 | 用什么 |
+|---|---|
+| 生成器 | Hexo 7.3 |
+| 主题 | `themes/aurora`（自写，EJS + 原生 CSS/JS，无框架） |
+| 账号 | Supabase Auth（邮箱 + 6 位验证码） |
+| 进度存储 | Supabase Postgres + RLS |
+| 部署 | `scripts/deployer-git-incremental.js`（robocopy 增量镜像 → `git push --force`） |
+
+## 目录结构
+
+```
+_config.yml              Hexo 站点配置
+themes/aurora/           主题（layout/*.ejs、source/css、source/js）
+  _config.yml            主题配置：菜单、副标题、首页卡片、音乐、Live2D
+source/
+  _posts/                文章（permalink 为 /blog/:title/）
+  about|talk|link|Gallery/   独立页面
+  admin/                 管理后台（skip_render，纯静态 + Supabase 客户端校验）
+  me/                    个人主页（skip_render）
+  study/                 学习空间（skip_render，4 个子应用）
+  media/                 站点图片（背景、头像、favicon）
+  live2d_models/poi/     唯一被发布的看板娘模型
+  music/                 42 首本地音乐（不进 git）
+scripts/                 自定义部署器
+_sql/                    Supabase 表结构与 RLS 脚本
+live2d_models/           本地模型库（不进 git，仅 poi 会复制进 source）
+_archive/                归档区（旧主题、一次性工具、备用图；不进 git）
+```
+
+## 日常操作
+
+双击 `博客管理.bat`，或直接用命令：
+
+```bash
+npm run server     # 本地预览 http://localhost:4000
+npm run build      # 生成到 public/
+npm run deploy     # 生成 + 增量部署到 GitHub Pages
+npm run clean      # 清缓存（删 public/ 与 db.json）
+```
+
+> 部署脚本只会把 `public/` 增量镜像进 `.deploy_git` 再强推，**不会**清空目录，
+> 所以不会往回收站里塞几千个文件。改动文件后必须先 `generate`（`deploy` 已包含）。
+
+## 几个刻意的设计
+
+- **首页没有文章列表**。首页 = Hero + 4 张快捷入口卡，文章统一从「文章」→ `/archives/` 进入。
+  这是设计选择，不是漏了。
+- **换页用 PJAX**（`spa.js`）只替换 `#main`，音乐播放器和看板娘不中断。
+- **音乐跨页续播**：曲目 / 播放进度存在 `sessionStorage`，换页后接着放。
+- **主题三态**：跟随系统 → 浅色 → 深色，`localStorage` 的 `aurora_theme` 全站共用。
+- **学习空间藏得比较深**：登录后点头像 8 下进 `/study/`；`/admin/` 只有管理员账号能看。
+
+## 体积约定（重要）
+
+GitHub Pages 单站点发布上限 **1 GB**，部署仓库现在已经 **~620 MB**，其中：
+
+| 内容 | 体积 |
+|---|---|
+| `source/music`（42 首，约 320 kbps） | 490 MB |
+| `source/study`（题目图、公式图） | 35 MB |
+| 其余（主题、页面、图片） | < 10 MB |
+
+所以：
+
+- **加图片前先压**，题目截图单张控制在 100 KB 以内；
+- 想加歌要考虑清楚，按现在码率一首约 12 MB，最多再加 30 首；
+- `live2d_models/` 只留 `poi` 一套发布，其余 60 套留在本地库里备选。
+
+## 账号与学习空间
+
+- `themes/aurora/source/js/auth.js`：全站账号模块，暴露 `window.LeoAuth`；Supabase 的
+  publishable key 就写在这里（本来就可以公开，权限全靠 RLS）。
+- `themes/aurora/source/js/study-guard.js`：`/study/**` 的登录门禁。
+- `themes/aurora/source/js/study-sync.js`：`window.StudySync.save(module, payload)` 上报进度，
+  管理后台会自动多出一列，不需要改后台代码。
+- 数据库脚本与「哪些对象是在面板里手建的」见 [`_sql/README.md`](_sql/README.md)。
+
+### 门禁的真实强度
+
+`/study/` 的保护是**前端遮罩**：未登录时 `body` 被 `visibility:hidden` 挡住，但 HTML、`drill.js`、
+`data.js` 这些文件本身仍然是公开可下载的（题库和答案都在里面）。它只防「随手点进来」，
+不防有人直接抓文件。要真正防扒，得把题库挪到 Supabase（private bucket 或带 RLS 的表）再按需取。
+
+## 许可
+
+文章与图片版权归作者所有；主题和页面代码可自行取用。

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="<%= config.language || 'zh-CN' %>" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= page.title ? page.title + ' · ' + config.title : config.title + (config.subtitle ? ' · ' + config.subtitle : '') %></title>
+  <% if (page.description || config.description) { %><meta name="description" content="<%= page.description || config.description %>"><% } %>
+  <meta name="author" content="<%= config.author %>">
+  <meta property="og:title" content="<%= page.title || config.title %>">
+  <meta property="og:type" content="<%= is_post() ? 'article' : 'website' %>">
+  <meta property="og:url" content="<%= (config.url || '').replace(/\/+$/, '') + '/' + (page.path || '').replace(/index\.html$/, '') %>">
+  <meta property="og:site_name" content="<%= config.title %>">
+  <% if (theme.favicon) { %><link rel="icon" href="<%= url_for(theme.favicon) %>"><% } %>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('aurora_theme');
+        var dark = t === 'dark' || ((!t || t === 'auto') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = dark ? '/media/bg-full-dark.jpg' : '<%= is_home() ? "/media/hero-home-light.jpg" : "/media/bg-full-light.jpg" %>';
+        document.head.appendChild(link);
+        if (!dark && <%= is_home() ? 'true' : 'false' %> && window.matchMedia && window.matchMedia('(max-width:768px)').matches) {
+          var m = document.createElement('link');
+          m.rel = 'preload'; m.as = 'image'; m.href = '/media/hero-home-light-m.jpg';
+          document.head.appendChild(m);
+        }
+      } catch(e){}
+    })();
+  </script>
+  <link rel="stylesheet" href="<%= url_for('/css/main.css') %>?v=20261210-2">
+  <link rel="stylesheet" href="<%= url_for('/css/auth.css') %>?v=20261206">
+  <% if (theme.music && theme.music.enable) { %><link rel="stylesheet" href="<%= url_for('/css/APlayer.min.css') %>"><% } %>
+  <% if (page.math || (theme.math && theme.math.enable)) { %>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <% } %>
+</head>
+<body class="<%= is_home() ? 'is-home' : '' %>">
+  <div class="progress-line" id="progressLine"></div>
+  <div class="pjax-bar" id="pjaxBar" aria-hidden="true"></div>
+  <%- partial('_partial/nav') %>
+  <main id="main"><%- body %></main>
+  <%- partial('_partial/footer') %>
+  <%- partial('_partial/widgets') %>
+  <%- partial('_partial/scripts') %>
+</body>
+</html>

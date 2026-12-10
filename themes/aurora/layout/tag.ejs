@@ -1,0 +1,29 @@
+<section class="page-wrap">
+  <div class="page-head">
+    <a class="back-link" href="<%= url_for('/tags/') %>">← 全部标签</a>
+    <h1 class="page-title">标签：<%= page.tag %></h1>
+    <p class="page-desc">共 <%= page.posts.length %> 篇</p>
+  </div>
+
+  <div class="post-list">
+    <% page.posts.each(function(post){ %>
+    <article class="post-item">
+      <a class="post-item-link" href="<%= url_for(post.path) %>">
+        <div class="pi-main">
+          <div class="pi-meta"><time><%= post.date.format('YYYY-MM-DD') %></time></div>
+          <h3 class="pi-title"><%= post.title %></h3>
+        </div>
+        <span class="pi-arrow">→</span>
+      </a>
+    </article>
+    <% }); %>
+  </div>
+
+  <% if (page.total > 1) { %>
+  <nav class="pager">
+    <% if (page.prev_link) { %><a class="pager-btn" href="<%= url_for(page.prev_link) %>">← 上一页</a><% } else { %><span class="pager-btn disabled">← 上一页</span><% } %>
+    <span class="pager-info"><%= page.current %> / <%= page.total %></span>
+    <% if (page.next_link) { %><a class="pager-btn" href="<%= url_for(page.next_link) %>">下一页 →</a><% } else { %><span class="pager-btn disabled">下一页 →</span><% } %>
+  </nav>
+  <% } %>
+</section>

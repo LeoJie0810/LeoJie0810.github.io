@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><script src="/js/study-guard.js?v=2"></script><title>概率论与数理统计 · 复习知识树</title><link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="/css/auth.css">
+<style>
+:root{--ink:#263746;--muted:#687b84;--line:#dce5e4;--green:#286c61;--bg:#f4f7f5;--gold:#b57b36}*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.7 "Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg)}button,input{font:inherit}button{cursor:pointer}header{background:#183e3b;color:white;padding:18px 30px;display:flex;align-items:center;justify-content:space-between;gap:16px}header h1{font-size:21px;margin:0}header p{margin:0;color:#b8d3cc;font-size:12px}.layout{display:grid;grid-template-columns:minmax(330px,43%) minmax(0,57%);height:calc(100vh - 83px)}.tree,.reader{min-height:0;display:flex;flex-direction:column}.tree{background:#edf4ef;border-right:1px solid var(--line)}.bar{padding:18px 24px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}.bar h2{margin:0;font-size:16px}.tools{display:flex;gap:5px}button.tool{border:1px solid #cadbd3;background:#fff;border-radius:5px;padding:5px 9px;font-size:12px;color:#426158}.search{margin:0 24px 14px;padding:10px 12px;border:1px solid #ccdcd6;border-radius:6px;background:white;display:flex;gap:8px}.search input{border:0;outline:0;width:100%;background:transparent;color:var(--ink)}.branches{overflow:auto;padding:0 24px 30px}.root{font-weight:700;color:#24594e;margin:4px 0 12px}.chapter{position:relative;margin-left:10px;border-left:2px solid #bed4c8;padding:0 0 12px 20px}.chapter:before{content:"";position:absolute;top:20px;left:0;width:19px;border-top:2px solid #bed4c8}.chbtn{width:100%;border:1px solid #d4e2da;background:white;text-align:left;border-radius:6px;padding:10px 12px;display:flex;align-items:center;gap:10px;color:var(--ink)}.chbtn:hover,.node:hover{border-color:#74a99a}.num{font-size:12px;color:var(--green);font-weight:700}.arrow{margin-left:auto;color:#66877c}.nodes{margin:4px 0 0 15px;padding-left:15px;border-left:1px solid #c9dcd1}.node{display:block;position:relative;width:100%;border:1px solid transparent;background:transparent;text-align:left;border-radius:5px;padding:6px 10px;color:#526c63;font-size:13px}.node:before{content:"";position:absolute;left:-15px;top:17px;width:13px;border-top:1px solid #c9dcd1}.node.active{background:#d8ebe2;color:#165c4f;border-color:#b4d4c6;font-weight:700}.reader{background:#fff}.reader-top{padding:20px 32px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}.content{overflow:auto;padding:30px 36px 60px;max-width:960px;width:100%}.eyebrow{color:var(--green);font-size:12px;font-weight:700}.content h2{font-size:27px;line-height:1.35;margin:8px 0 14px;color:#193e39}.lead{font-size:15px;color:#536a6d}.content h3{font-size:14px;color:#315d54;margin:26px 0 9px;padding-top:16px;border-top:1px solid #e7eeeb}.content p{margin:8px 0}.formula{padding:12px 15px;margin:9px 0;background:#f2f7f5;border-left:3px solid #71a997;overflow:auto;font-family:Cambria,"Microsoft YaHei",serif;white-space:pre-wrap;line-height:1.8}.note{background:#fff8ed;border-left:3px solid #d3a360;padding:11px 14px;color:#745c39}.overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}.overview button{border:1px solid #dce8e2;background:#fff;border-radius:6px;text-align:left;padding:14px;color:#284d45}.overview button:hover{background:#f2f8f5}.overview b{display:block;color:#38816e;font-size:12px}.hint{color:#7b8f88;font-size:12px}.empty{padding:15px;color:#71847c}.back{border:0;background:none;color:#31816e;padding:0;cursor:pointer}.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.links button{border:1px solid #dbe7e1;background:#fff;border-radius:5px;color:#376d60;padding:7px 10px;font-size:12px}button:focus-visible,input:focus-visible{outline:3px solid #e2b766;outline-offset:2px}@media(max-width:760px){header{padding:14px 18px}header h1{font-size:18px}header p{display:none}.layout{display:block;height:auto}.tree{border-right:0;border-bottom:1px solid var(--line)}.branches{max-height:48vh}.content{padding:24px 20px 45px}.reader-top{padding:15px 20px}.overview{grid-template-columns:1fr 1fr}.bar,.search{margin-left:16px;margin-right:16px}.bar{padding-left:0;padding-right:0}.branches{padding-left:16px;padding-right:16px}}
+</style>
+<style>
+.drill{margin:6px 0 2px}
+.drill-q{border:1px solid #dbe7e1;border-radius:6px;background:#fff;margin:0 0 14px;overflow:hidden}
+.dq-head{padding:10px 15px 0;font-size:12.5px;color:#3a7a67;font-weight:700;letter-spacing:.4px}
+.dq-body{padding:2px 15px 10px}
+.dq-body p{margin:7px 0}
+.deq{text-align:center;margin:9px 0;line-height:1.5}
+.deq img{max-width:100%;height:auto;vertical-align:middle}
+.dq-body figure,.ds-body figure{margin:10px 0;text-align:center}
+.dq-body figure img,.ds-body figure img{max-width:82%;border:1px solid #e6eeea}
+.drill-sol{border:0;border-top:1px dashed #dbe7e1;background:#fbfdfb;margin:0;border-radius:0}
+.drill-sol summary{cursor:pointer;padding:10px 15px;color:#315e52;font-weight:600;font-size:13px;list-style:none}
+.drill-sol summary::-webkit-details-marker{display:none}
+.drill-sol summary:before{content:'\25B8';display:inline-block;margin-right:6px;transition:.15s;color:#7aa896}
+.drill-sol[open] summary:before{transform:rotate(90deg)}
+.ds-body{padding:0 15px 13px;font-size:.95em;color:#33504a}
+.ds-body p{margin:6px 0}
+.ds-body .deq{margin:9px 0}
+.ds-empty{color:#8a9a92;font-size:.9em}
+body[data-theme="night"] .drill-q{background:#22312b;border-color:#3d5449}
+body[data-theme="night"] .drill-sol{background:#26362f;border-color:#3d5449;border-top-color:#3d5449}
+body[data-theme="night"] .dq-head{color:#9fd3b8}
+body[data-theme="night"] .drill-sol summary{color:#bfe3cf}
+body[data-theme="night"] .ds-body{color:#d7e6dd}
+body[data-theme="night"] .mf,body[data-theme="night"] .deq img,body[data-theme="night"] .dq-body figure img,body[data-theme="night"] .ds-body figure img{filter:invert(1)}
+</style>
+</head><body>
+<script>
+(function(){try{var t=localStorage.getItem('aurora_theme');var n=t==='dark'||((!t||t==='auto')&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.body.dataset.theme=n?'night':'day';}catch(e){}})();
+</script><header><div class="head-left"><a class="back-arrow" href="/study/" aria-label="返回学习空间">←</a><div class="head-title"><h1>概率论与数理统计</h1><p>第一章至第八章 · 复习知识树</p></div></div><div class="head-tools"><span class="head-tag">知识结构 / 公式 / 方法</span><button class="syncacc" id="syncAcc" type="button">登录同步</button></div></header><main class="layout"><section class="tree" aria-label="知识树"><div class="bar"><h2>知识树</h2><div class="tools"><button class="tool" id="expand">全部展开</button><button class="tool" id="collapse">全部收起</button></div></div><div class="prog" id="progCard"><div class="prog-top"><b>复习进度</b><span id="progN">0 / 42 完成</span></div><div class="prog-bar"><i id="progBar"></i></div><div class="prog-row"><span>知识点 <b id="pgK">0</b></span><span>习题 <b id="pgE">0</b></span><span>还剩 <b id="pgLeft">42</b></span></div><div class="prog-tip"><span class="mk-demo">知</span><span class="mk-demo">题</span> 两个都打钩才算完成 · <span id="syncState">本地保存</span></div></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索概念、公式或方法" aria-label="搜索知识点"></label><div class="branches" id="tree"></div></section><section class="reader"><div class="reader-top"><button class="back" id="home">知识总览</button> <span id="crumb"></span></div><article class="content" id="detail"></article></section></main>
+<style>
+:root{--ink:#233439;--muted:#687a7b;--line:#dfe7e3;--green:#276a5a;--bg:#f2f5f3}body{background:#f2f5f3;font-size:15px}header{height:84px;padding:0 32px;background:#173e39;border-bottom:4px solid #e1b96d}header h1{font-size:21px}header p{font-size:12px;color:#bcd5cc}header>div:last-child{font-size:12px;color:#d3e1d8}.layout{height:calc(100vh - 84px);grid-template-columns:minmax(330px,39%) minmax(0,61%)}.tree{background:#f3f7f4}.bar{padding:22px 26px 14px}.bar h2{font-size:17px}.tool{transition:background .15s,border-color .15s}.search{margin:0 26px 17px;border-color:#d8e4dc;box-shadow:0 2px 8px #24483b0a}.branches{padding:0 26px 40px}.root{margin-bottom:16px;font-size:13px;color:#53786d}.chapter{border-color:#c9dbd1;padding-bottom:11px}.chapter:before{border-color:#c9dbd1}.chbtn{min-height:49px;border-color:#dce8e0;box-shadow:0 2px 8px #234a3908}.chbtn strong{font-size:14px}.num{background:#e6f1e9;color:#327463;padding:4px 7px;border-radius:4px}.nodes{padding-top:5px;padding-bottom:5px}.node{padding:8px 10px;line-height:1.5}.node:before{top:19px}.node.active{background:#dceee4;border-color:#b8d9c6}.reader-top{min-height:58px;padding:18px 38px;background:#fbfcfb}.content{padding:36px 48px 70px;max-width:1000px}.eyebrow{font-size:12px;color:#397f6b}.content h2{font-size:29px;margin:10px 0 15px}.lead{font-size:16px;line-height:1.9;color:#4f6665;max-width:720px}.content h3{font-size:14px;color:#305c53;margin:27px 0 11px;padding-top:20px}.formula{border-left:3px solid #5d9b83;border-radius:0 5px 5px 0;padding:16px 18px;background:#edf5f0;color:#25443b;font-size:15px;line-height:1.9;overflow-wrap:anywhere}.note{background:#fff8ed;border-color:#d9a95b;color:#705a39;line-height:1.85}.study-steps{margin:0;padding-left:22px;color:#435b5a}.study-steps li{padding:3px 0 3px 4px}.example{background:#f6f8fa;border-left:3px solid #89a7b1;padding:14px 18px;line-height:1.9;color:#3c555b;white-space:pre-wrap;overflow-wrap:anywhere}.overview{gap:0;margin-top:28px;border-top:1px solid #e0e9e4}.overview button{border:0;border-bottom:1px solid #e0e9e4;border-radius:0;padding:16px 12px;background:transparent;font-size:14px;font-weight:600}.overview button:nth-child(odd){border-right:1px solid #e0e9e4}.overview b{font-size:11px;margin-bottom:3px}.hint{font-weight:400}.links{margin-top:32px;padding-top:18px;border-top:1px solid #e6edeb}.links button{padding:9px 12px}.content .intro-label{margin-top:26px;font-size:13px;color:#758780}.back:hover{text-decoration:underline}@media(max-width:760px){header{height:auto;min-height:72px;padding:14px 18px}header .head-tag{display:none}.layout{height:auto}.bar{padding:16px 0 12px}.search{margin-bottom:13px}.branches{max-height:43vh}.reader-top{min-height:0;padding:14px 20px}.content{padding:25px 20px 50px}.content h2{font-size:24px}.lead{font-size:15px}.overview button{padding:13px 9px}}
+</style>
+<style>
+.bar{flex-wrap:wrap}.tree-modes,.reader-tools{display:flex;gap:4px;align-items:center}.tree-modes{padding:0 26px 12px}.tree-modes button,.reader-tools button{border:1px solid #d9e6df;background:#fff;color:#526e65;padding:5px 9px;border-radius:4px;font-size:12px}.tree-modes button.active,.reader-tools button.active{color:#175d4c;background:#e0f0e7;border-color:#9ecab4}.reader-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.reader-tools{flex-wrap:wrap}.reader-tools button{padding:4px 8px}.map{overflow:auto;padding:20px 22px 32px;flex:1;min-height:0}.map-inner{width:720px;padding-left:12px}.map-root{display:inline-block;background:#255f51;color:#fff;border-radius:5px;padding:9px 15px;font-weight:700;margin:0 0 18px}.map-chapter{display:flex;align-items:center;position:relative;margin-left:12px;padding:8px 0 8px 24px;border-left:2px solid #aecfc0;min-height:72px}.map-chapter:before{content:'';position:absolute;left:0;width:24px;border-top:2px solid #aecfc0}.map-chapter>button{z-index:1;width:155px;flex:none;text-align:left;padding:12px;border:1px solid #b8d8c8;border-radius:6px;background:#fff;color:#255b4c;font-weight:700;line-height:1.5}.map-leaves{position:relative;display:flex;flex-wrap:wrap;gap:7px;width:480px;margin-left:26px;padding:8px 0 8px 22px;border-left:1px solid #c7dace}.map-leaves:before{content:'';position:absolute;left:-26px;top:50%;width:26px;border-top:1px solid #c7dace}.map-leaves button{border:1px solid #d7e5dc;background:#fff;padding:7px 9px;border-radius:4px;color:#4d685f;font-size:12px;text-align:left;max-width:220px}.map-leaves button.active{background:#dceee4;border-color:#98c8ad;color:#165c4b;font-weight:700}.map-leaves button:hover,.map-chapter>button:hover{border-color:#64a88a}.map-empty{padding:15px;color:#71847c}.source-link{display:inline-block;font-size:12px;color:#397968;margin-top:3px;text-decoration:none}.source-link:hover{text-decoration:underline}.related{display:flex;flex-wrap:wrap;gap:8px}.related button{border:1px solid #d6e4dc;background:#f8fbf9;border-radius:4px;padding:7px 10px;color:#286c59;font-size:13px;text-align:left}.self-check{border:1px solid #dbe7e1;border-radius:5px;background:#fbfdfb}.self-check summary{cursor:pointer;padding:12px 15px;color:#315e52;font-weight:600}.self-check p{padding:0 15px 12px;margin:0}.route{padding:18px 0;border-bottom:1px solid #e2eae5}.route h3{border:0;padding:0;margin:0 0 6px;font-size:16px}.route p{color:#617775}.route-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.route-steps button{border:1px solid #d8e6dd;background:#f7faf8;color:#326b5a;border-radius:4px;padding:6px 9px;font-size:12px}.route-steps span{color:#9baba1}.continuous-section{padding-bottom:28px;border-bottom:2px solid #cbded2;margin-bottom:34px}.continuous-section h2{font-size:23px}.continuous-section h3{margin-top:20px}.content{font-size:calc(15px * var(--read-scale,1))}.content .lead,.content .formula{font-size:1em}.content h2{font-size:1.85em}.content h3{font-size:1em}.map[hidden],.branches[hidden]{display:none}@media(max-width:760px){.tree-modes{padding:0 16px 12px}.map{max-height:45vh;min-height:280px;padding:12px 16px}.reader-top{align-items:flex-start}.reader-tools{width:100%}.reader-tools button{flex:1}.content h2{font-size:1.55em}}
+ .map-inner{width:100%;min-width:0}.map-chapter{padding-left:14px}.map-chapter:before{width:14px}.map-chapter>button{width:140px;max-width:38%;font-size:12px;padding:10px 8px;overflow-wrap:anywhere}.map-leaves{width:auto;min-width:0;flex:1;margin-left:15px;padding-left:12px}.map-leaves:before{left:-15px;width:15px}.map-leaves button{max-width:100%;overflow-wrap:anywhere}.table-wrap{overflow-x:auto}.guide-table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92em}.guide-table th,.guide-table td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #dfe9e3}.guide-table th{background:#edf5f0;color:#315d50}.guide-table td{color:#425b56}.guide-table button{border:0;background:transparent;padding:0;color:#287963;text-decoration:underline;text-align:left}.guide-table tr:nth-child(even) td{background:#f9fbfa}@media(max-width:760px){.map-chapter>button{width:116px}.map-leaves{margin-left:8px;padding-left:8px}.map-leaves:before{left:-8px;width:8px}}
+</style>
+<style>
+:root{--ink:#25343a;--muted:#50636a;--line:#d8e0e2;--green:#216454;--bg:#edf1f2}
+body{background:var(--bg);color:var(--ink)}header{background:#203d3b;border-bottom-color:#b79555}header p{color:#d2e1dd}header>div:last-child{color:#d6e5e0}
+.tree{background:#edf3f1;border-right-color:#d5e0dd}.reader{background:#fbfcfd}.reader-top{background:#f5f8f9;border-bottom-color:#d9e3e4;color:#50636a}.content{color:#25343a}.content h2{color:#193d39}.content h3{color:#24594d;border-top-color:#dce6e4}.lead{color:#3f565c}.eyebrow{color:#276b59}.source-link,.back{color:#216b58}.root{color:#395f55}.hint,.empty,.map-empty{color:#526b64}
+.chbtn,.map-chapter>button{background:#fff;border-color:#cbdcd3;color:#263d37}.num{background:#dfede5;color:#265e4f}.node,.map-leaves button{color:#38574d}.node.active,.map-leaves button.active{background:#d5eade;border-color:#8bbda2;color:#164c3e}.search{background:#fff;border-color:#c9dbd2;color:#3d5d53}.search input{color:#25343a}.search input::placeholder{color:#667c76}.tool,.tree-modes button,.reader-tools button{background:#fff;border-color:#cbdcd3;color:#34564b}.tree-modes button.active,.reader-tools button.active{background:#d8ebe0;border-color:#8dbda4;color:#174e3e}
+.formula{background:#edf4f7;border-left-color:#6b9ca8;color:#243c44}.example{background:#f1f4f5;border-left-color:#849ca2;color:#30484d}.note{background:#fbf5e9;border-left-color:#bf9148;color:#654e2b}.self-check{background:#f3f8f5;border-color:#ccded4}.self-check summary{color:#27584a}.self-check p{color:#30483f}.related button,.links button,.route-steps button{background:#f5f9f7;border-color:#ccded4;color:#245e4d}.route p{color:#4c655e}.route-steps span{color:#607a70}.guide-table th{background:#e9f1ed;color:#274f43}.guide-table td{color:#344d46}.guide-table tr:nth-child(even) td{background:#f2f7f4}.guide-table button{color:#1e6653}.overview button{color:#294c40}.overview b{color:#2b6e59}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ad7626;outline-offset:3px}
+body[data-theme="night"]{--ink:#e3eae8;--muted:#b6c8c3;--line:#43514e;--green:#9ddac1;--bg:#171e1d;background:#171e1d;color:#e3eae8}
+body[data-theme="night"] header{background:#142a27;border-bottom-color:#b79555}body[data-theme="night"] header p,body[data-theme="night"] header>div:last-child{color:#c0d4cc}
+body[data-theme="night"] .tree{background:#202b28;border-right-color:#42534c}body[data-theme="night"] .reader{background:#1b2423}body[data-theme="night"] .reader-top{background:#242f2d;border-bottom-color:#445650;color:#c1d1cb}body[data-theme="night"] .content{color:#e3eae8}body[data-theme="night"] .content h2{color:#f0f5f2}body[data-theme="night"] .content h3{color:#b8e4cf;border-top-color:#40514b}body[data-theme="night"] .lead{color:#d2dfd9}body[data-theme="night"] .eyebrow,body[data-theme="night"] .source-link,body[data-theme="night"] .back{color:#a7dcc2}body[data-theme="night"] .root,body[data-theme="night"] .hint,body[data-theme="night"] .empty,body[data-theme="night"] .map-empty{color:#bdcfc7}
+body[data-theme="night"] .chbtn,body[data-theme="night"] .map-chapter>button,body[data-theme="night"] .search,body[data-theme="night"] .tool,body[data-theme="night"] .tree-modes button,body[data-theme="night"] .reader-tools button{background:#2b3934;border-color:#52685d;color:#e1ede5}body[data-theme="night"] .search input{color:#f0f5f2}body[data-theme="night"] .search input::placeholder{color:#c0d0c8}body[data-theme="night"] .num{background:#3b5749;color:#d7f1e0}body[data-theme="night"] .node,body[data-theme="night"] .map-leaves button{color:#d0ded6}body[data-theme="night"] .map-leaves button{background:#293630;border-color:#52685d}body[data-theme="night"] .node.active,body[data-theme="night"] .map-leaves button.active,body[data-theme="night"] .tree-modes button.active,body[data-theme="night"] .reader-tools button.active{background:#3a5c4b;border-color:#8abd9e;color:#f0fff4}body[data-theme="night"] .chapter,body[data-theme="night"] .chapter:before,body[data-theme="night"] .nodes,body[data-theme="night"] .node:before,body[data-theme="night"] .map-chapter,body[data-theme="night"] .map-chapter:before,body[data-theme="night"] .map-leaves,body[data-theme="night"] .map-leaves:before{border-color:#648477}
+body[data-theme="night"] .formula{background:#293b3e;border-left-color:#8dbac4;color:#e3f0f1}body[data-theme="night"] .example{background:#2b3537;border-left-color:#9cb7bb;color:#e2eceb}body[data-theme="night"] .note{background:#423a2c;border-left-color:#d8ad69;color:#f4e2c1}body[data-theme="night"] .self-check{background:#293a32;border-color:#526b5d}body[data-theme="night"] .self-check summary,body[data-theme="night"] .self-check p{color:#e1f0e5}body[data-theme="night"] .related button,body[data-theme="night"] .links button,body[data-theme="night"] .route-steps button{background:#2b3b33;border-color:#557061;color:#d5eddd}body[data-theme="night"] .route p,body[data-theme="night"] .route-steps span{color:#c4d5cb}body[data-theme="night"] .guide-table th{background:#344a3e;color:#e1f2e7}body[data-theme="night"] .guide-table td{color:#d9e7dd;border-color:#52645b}body[data-theme="night"] .guide-table tr:nth-child(even) td{background:#26342e}body[data-theme="night"] .guide-table button{color:#aee1c3}body[data-theme="night"] .overview button{color:#e0ede4;border-color:#495b51}body[data-theme="night"] .overview b{color:#adddc0}body[data-theme="night"] .overview button:hover,body[data-theme="night"] button:hover{background:#35493d}body[data-theme="night"] .map-root{background:#467661;color:#fff}body[data-theme="night"] .route,body[data-theme="night"] .links,body[data-theme="night"] .continuous-section,body[data-theme="night"] .overview{border-color:#495b51}body[data-theme="night"] button:focus-visible,body[data-theme="night"] input:focus-visible,body[data-theme="night"] summary:focus-visible,body[data-theme="night"] a:focus-visible{outline-color:#f3c77d}
+</style>
+<style>
+header{background:#f8fbfa;color:#233b38;border-bottom:1px solid #d5e3df}
+.head-left{display:flex;align-items:center;gap:14px}
+.head-title{border-left:3px solid #599481;padding-left:15px}
+.back-arrow{font-size:23px;line-height:1;text-decoration:none;color:#233b38;opacity:.78;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;transition:.15s;flex:none}
+.back-arrow:hover{opacity:1;background:rgba(89,148,129,.12)}
+body[data-theme="night"] .back-arrow{color:#eef5f0}
+header h1{color:#233b38}header p{color:#59736d}header>div:last-child{color:#5d746f}
+body[data-theme="night"] header{background:#25312e;border-bottom:1px solid #52665f}
+body[data-theme="night"] .head-title{border-left-color:#8bbca5}
+body[data-theme="night"] header h1{color:#eef5f0}body[data-theme="night"] header p,body[data-theme="night"] header>div:last-child{color:#c1d2ca}
+</style>
+<style>
+.head-tools{display:flex;align-items:center;gap:12px;flex:none}
+.syncacc{border:1px solid #d3e2d8;background:#fff;color:#34564b;border-radius:7px;padding:6px 11px;font-size:12px;line-height:1.3;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,border-color .15s,color .15s}
+.syncacc:hover{border-color:#8dbda4;color:#175d4c;background:#f2f9f5}
+.syncacc.on{border-color:#8dbda4;background:#e0f0e7;color:#175d4c;font-weight:600}
+body[data-theme="night"] .syncacc{background:#2b3934;border-color:#52685d;color:#dbe9e2}
+body[data-theme="night"] .syncacc:hover{background:#35493d;border-color:#8abd9e;color:#f0fff4}
+body[data-theme="night"] .syncacc.on{background:#3a5c4b;border-color:#8abd9e;color:#f0fff4}
+.prog{margin:0 26px 14px;padding:12px 14px;border:1px solid #dbe7e1;border-radius:8px;background:#fff;box-shadow:0 2px 8px #24483b08}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:#4c685f}
+.prog-top b{color:#1f5447;font-size:13px}
+.prog-bar{height:6px;background:#e6efe9;border-radius:99px;margin:9px 0 8px;overflow:hidden}
+.prog-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5d9b83,#2b7a63);border-radius:99px;transition:width .25s ease}
+.prog-row{display:flex;gap:13px;flex-wrap:wrap;font-size:11.5px;color:#6b8078}
+.prog-row b{color:#2b6c59;font-size:12px}
+.prog-tip{margin-top:7px;font-size:11px;color:#84968f;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.5}
+.mk-demo{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;border:1px solid #b9d2c5;color:#7c958a;font-size:10px;flex:none}
+.node-line{display:flex;align-items:flex-start;gap:4px;position:relative}
+.node-line>.node{flex:1;width:auto;min-width:0}
+.marks{display:flex;gap:3px;padding-top:7px;flex:none}
+.mk{width:20px;height:20px;border-radius:5px;border:1px solid #c9dcd1;background:#fff;color:#7e958b;font-size:10px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;transition:background .12s,border-color .12s,color .12s}
+.mk:hover{border-color:#74a99a;color:#2b6c59;background:#f4faf7}
+.mk.on{background:#2b7a63;border-color:#2b7a63;color:#fff;font-weight:700}
+.dmarks{display:flex;align-items:center;gap:8px;margin:2px 0 16px;flex-wrap:wrap;font-size:12px;color:#6b8078}
+.dmarks-label{color:#84968f}
+.mkbig{border:1px solid #d7e5dc;background:#f8fbf9;color:#4d685f;border-radius:6px;padding:5px 10px;font-size:12px;line-height:1.4;transition:background .12s,border-color .12s,color .12s}
+.mkbig:hover{border-color:#8dbda4;color:#175d4c}
+.mkbig.on{border-color:#8abd9e;background:#e0f0e7;color:#175d4c;font-weight:600}
+.mkbig::before{content:"○ ";color:#9bb0a6}
+.mkbig.on::before{content:"✓ ";color:#2b7a63}
+.dmarks-state{color:#98a8a1;font-size:11.5px}
+.dmarks-state.done{color:#2b7a63;font-weight:600}
+body[data-theme="night"] .prog{background:#27332f;border-color:#45564f;box-shadow:none}
+body[data-theme="night"] .prog-top,body[data-theme="night"] .prog-row{color:#b9cdc4}
+body[data-theme="night"] .prog-top b,body[data-theme="night"] .prog-row b{color:#dff4e8}
+body[data-theme="night"] .prog-bar{background:#3a4a43}
+body[data-theme="night"] .prog-tip{color:#9fb3aa}
+body[data-theme="night"] .mk-demo{border-color:#53685d;color:#a9bdb4}
+body[data-theme="night"] .mk{background:#293832;border-color:#53685d;color:#b9cdc4}
+body[data-theme="night"] .mk:hover{background:#35493d;border-color:#8abd9e;color:#f0fff4}
+body[data-theme="night"] .mk.on{background:#4f947a;border-color:#7fc4a5;color:#fff}
+body[data-theme="night"] .dmarks{color:#a9bdb4}
+body[data-theme="night"] .dmarks-label,body[data-theme="night"] .dmarks-state{color:#9fb3aa}
+body[data-theme="night"] .dmarks-state.done{color:#a7dcc2}
+body[data-theme="night"] .mkbig{background:#293832;border-color:#53685d;color:#d4e4db}
+body[data-theme="night"] .mkbig:hover{background:#35493d;border-color:#8abd9e;color:#f0fff4}
+body[data-theme="night"] .mkbig.on{background:#3f715c;border-color:#8abd9e;color:#f0fff4}
+body[data-theme="night"] .la-mask{--la-bg:#27332f;--la-soft:#2f3e38;--la-ink:#e3eae8;--la-sub:#b9cdc4;--la-line:#45564f;--la-line2:#52685d;--la-accent:#9ddac1;--la-accent2:#8dbac4;--la-ok:#9ddac1}
+.formula{white-space:normal;line-height:2.05}
+.formula .fline{padding:3px 0}
+.formula .fline.math{padding:8px 0;overflow-x:auto;overflow-y:hidden}
+.formula .fline.math .katex-display{margin:0}
+.formula .mth{white-space:nowrap}
+.formula .katex{font-size:1.09em}
+.formula .mathraw{font-family:Cambria,"Microsoft YaHei",serif}
+.example{white-space:normal;line-height:1.95}
+.example .fline{padding:1px 0}
+.example .mth{white-space:nowrap}
+.example .katex{font-size:1.05em}
+.example .mathraw{font-family:Cambria,"Microsoft YaHei",serif}
+@media(max-width:760px){header .head-tag{display:none}.head-tools{gap:8px}.syncacc{max-width:118px;font-size:11px;padding:5px 8px}.prog{margin:0 16px 13px;padding:10px 12px}.marks{padding-top:9px}.mk{width:19px;height:19px}.dmarks{gap:6px}}
+</style>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="drill.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+const chapters=[
+{title:'概率论的基本概念',items:[
+['随机试验、样本空间与事件','随机试验的结果事先不能确定，但可列出所有可能结果。样本空间 Ω 是基本结果的集合；事件是 Ω 的子集。','A∪B：至少一个发生；A∩B：同时发生；Aᶜ：A 不发生；A−B=A∩Bᶜ。','互斥指 A∩B=∅；对立事件既互斥又覆盖 Ω。德摩根律：(A∪B)ᶜ=Aᶜ∩Bᶜ。'],
+['频率与概率','频率是重复试验中事件发生的比例；概率是满足公理的事件集合函数。','P(Ω)=1，P(A)≥0；互斥事件的概率可加。\nP(Aᶜ)=1−P(A)，P(A∪B)=P(A)+P(B)−P(A∩B)。','频率随试验次数变化，概率是模型中刻画事件可能性的数值。'],
+['古典概型与计数','有限个基本结果等可能时，事件概率等于有利结果数与总结果数之比。','P(A)=|A|/|Ω|；排列 A(n,k)=n!/(n−k)!；组合 C(n,k)=n!/[k!(n−k)!]。','先明确基本结果是否等可能，再判断有序或无序、有放回或无放回。'],
+['条件概率与乘法公式','已知 B 发生后，A 的条件概率反映更新后的可能性。','P(A|B)=P(A∩B)/P(B)，P(B)>0。\nP(A₁⋯Aₙ)=P(A₁)P(A₂|A₁)⋯P(Aₙ|A₁⋯Aₙ₋₁)。','条件事件的概率必须大于零；乘法公式适合按过程拆分事件。'],
+['全概率与贝叶斯公式','将样本空间划分为互斥且完备的原因事件，可由条件概率求结果概率，也可反推原因。','若 {Bᵢ} 为划分，P(Bᵢ)>0，则 P(A)=ΣᵢP(Bᵢ)P(A|Bᵢ)。\nP(Bⱼ|A)=P(Bⱼ)P(A|Bⱼ)/ΣᵢP(Bᵢ)P(A|Bᵢ)。','分母是结果 A 的总概率；先验概率经过观察更新为后验概率。'],
+['事件的独立性','一个事件的发生不改变另一个事件的概率时，两事件独立。','A、B 独立 ⇔ P(AB)=P(A)P(B)。\n相互独立要求任意有限子集的交的概率都等于各概率之积。','互斥与独立是不同概念；两两独立一般不能推出相互独立。'] ]},
+{title:'随机变量及其分布',items:[
+['随机变量与分布律','随机变量将每个试验结果映射为实数。离散型随机变量可用各可能取值及其概率描述。','pᵢ=P(X=xᵢ)≥0，Σᵢpᵢ=1；P(X∈A)=Σₓᵢ∈A pᵢ。','分布律必须列清取值范围，并检验概率和为 1。'],
+['常用离散分布','常见模型包括两点、二项、几何和泊松分布。','Bernoulli(p)：P(X=1)=p。\nBin(n,p)：P(X=k)=C(n,k)pᵏ(1−p)ⁿ⁻ᵏ。\nPoisson(λ)：P(X=k)=e⁻λ λᵏ/k!，k=0,1,…。\n几何分布：P(X=k)=(1−p)ᵏ⁻¹p，k≥1。','二项模型要求固定次数、独立且成功概率相同；n 大、p 小且 np≈λ 时可用泊松近似。'],
+['分布函数','分布函数统一描述任意随机变量的分布。','F(x)=P(X≤x)；P(a<X≤b)=F(b)−F(a)。\nF 单调不减、右连续，F(−∞)=0，F(+∞)=1。','点概率等于分布函数在该点的跳跃量；端点是否包含对离散变量很重要。'],
+['概率密度与常用连续分布','连续型随机变量的区间概率由密度积分得到。','f(x)≥0，∫₋∞⁺∞f(x)dx=1；F(x)=∫₋∞ˣf(t)dt。\n均匀 U(a,b)：f(x)=1/(b−a)，a<x<b。\n指数 Exp(λ)：f(x)=λe⁻λˣ，x>0。\n正态 N(μ,σ²)：f(x)=exp[−(x−μ)²/(2σ²)]/(σ√(2π))。','连续型随机变量在单点的概率为零，密度值本身不是概率。'],
+['正态分布与标准化','正态随机变量经线性变换可以化为标准正态变量。','若 X∼N(μ,σ²)，则 Z=(X−μ)/σ∼N(0,1)。\nP(a<X≤b)=Φ((b−μ)/σ)−Φ((a−μ)/σ)，Φ(−z)=1−Φ(z)。','σ 是标准差，σ² 是方差；查表前先标准化并画出区间。'],
+['随机变量函数的分布','由已知 X 的分布求 Y=g(X) 的分布，可从事件 {g(X)≤y} 入手。','Fᵧ(y)=P(g(X)≤y)。\n若 g 严格单调可微且反函数存在，fᵧ(y)=fₓ(g⁻¹(y)) |d g⁻¹(y)/dy|。','非单调变换要分支求和；先确定 Y 的取值范围。'] ]},
+{title:'多维随机变量及其分布',items:[
+['联合分布','二维随机变量由两个随机变量组成，其联合分布描述同时取值的概率。','F(x,y)=P(X≤x,Y≤y)。\n离散型：pᵢⱼ=P(X=xᵢ,Y=yⱼ)；连续型：P((X,Y)∈D)=∬ᴰf(x,y)dxdy。','联合密度非负且全平面积分为 1；先画出密度非零区域。'],
+['边缘分布','由联合分布消去另一变量，得到单个分量的分布。','离散型：pᵢ·=Σⱼpᵢⱼ，p·ⱼ=Σᵢpᵢⱼ。\n连续型：fₓ(x)=∫f(x,y)dy，fᵧ(y)=∫f(x,y)dx。','积分上下限由联合支持区域确定，通常随保留的变量变化。'],
+['条件分布','已知一个分量的取值后，另一个分量的分布称为条件分布。','P(X=xᵢ|Y=yⱼ)=pᵢⱼ/p·ⱼ。\nfₓ|ᵧ(x|y)=f(x,y)/fᵧ(y)，其中 fᵧ(y)>0。','连续情形通过密度定义条件分布，分母是对应的边缘密度。'],
+['随机变量的独立性','联合分布可以分解为边缘分布之积时，两个随机变量独立。','F(x,y)=Fₓ(x)Fᵧ(y)；离散型 pᵢⱼ=pᵢ·p·ⱼ；连续型 f(x,y)=fₓ(x)fᵧ(y)（几乎处处）。','独立时可分别计算；判断时要考虑整个支持区域。'],
+['二元正态分布','二元正态由两个均值、两个标准差和相关系数描述；其边缘分布均为正态。','X∼N(μ₁,σ₁²)，Y∼N(μ₂,σ₂²)，ρ=Cov(X,Y)/(σ₁σ₂)。\n对二元正态，ρ=0 ⇔ X 与 Y 独立。','不相关推出独立这一结论依赖联合正态条件。'],
+['两个随机变量的函数','用分布函数法或联合密度积分求 Z=g(X,Y) 的分布。','Fᶻ(z)=∬g(x,y)≤z f(x,y)dxdy。\n独立时和的密度：fₓ₊ᵧ(z)=∫₋∞⁺∞fₓ(x)fᵧ(z−x)dx。\n独立时 Fmax(z)=Fₓ(z)Fᵧ(z)，Fmin(z)=1−[1−Fₓ(z)][1−Fᵧ(z)]。','画出积分区域；卷积公式使用独立条件。'] ]},
+{title:'随机变量的数字特征',items:[
+['数学期望','期望是随机变量的概率加权平均，描述分布的中心。','离散型 E(X)=Σxᵢpᵢ；连续型 E(X)=∫xf(x)dx。\nE[g(X)]=Σg(xᵢ)pᵢ 或 ∫g(x)f(x)dx。\nE(aX+bY+c)=aE(X)+bE(Y)+c。','期望存在需要相应绝对收敛；线性性质不要求独立。'],
+['方差与标准差','方差度量随机变量围绕期望的离散程度。','D(X)=E[(X−EX)²]=E(X²)−[E(X)]²。\nD(aX+b)=a²D(X)；D(X+Y)=D(X)+D(Y)+2Cov(X,Y)。','标准差为 √D(X)；独立或不相关时协方差项为零。'],
+['常用分布的期望与方差','将常用分布的参数与数字特征对应，有助于建模与计算。','Bin(n,p)：EX=np，DX=np(1−p)。\nPoisson(λ)：EX=DX=λ。\nU(a,b)：EX=(a+b)/2，DX=(b−a)²/12。\nExp(λ)：EX=1/λ，DX=1/λ²。\nN(μ,σ²)：EX=μ，DX=σ²。','注意指数分布这里采用速率参数 λ。'],
+['协方差与相关系数','协方差反映线性共同变化；相关系数是无量纲的标准化协方差。','Cov(X,Y)=E(XY)−E(X)E(Y)。\nρ=Cov(X,Y)/[√D(X)√D(Y)]，−1≤ρ≤1。','独立蕴含不相关（矩存在时）；一般不相关不蕴含独立。'],
+['矩与分位点','矩概括分布的数字特征；分位点用概率确定位置。','k 阶原点矩 E(Xᵏ)，k 阶中心矩 E[(X−EX)ᵏ]。\n上 α 分位点 uα 满足 P(X>uα)=α（连续分布）。','均值是一阶原点矩，方差是二阶中心矩；分位点的尾部约定要看清。'],
+['切比雪夫不等式','只要方差有限，偏离均值较大的概率就有上界。','P(|X−EX|≥ε)≤D(X)/ε²，ε>0。','这是概率上界，不一定等于实际概率；无需假定正态分布。'] ]},
+{title:'大数定律及中心极限定理',items:[
+['依概率收敛','随机变量序列以高概率靠近某个极限时，称其依概率收敛。','Xₙ →ᵖ a ⇔ 对任意 ε>0，P(|Xₙ−a|≥ε)→0。','关注偏差超过任意正数的概率趋于零。'],
+['大数定律','大数定律说明大量独立观察的平均值趋近于总体均值。','伯努利大数定律：独立重复试验的频率 nA/n →ᵖ p。\n辛钦大数定律：独立同分布且 E|Xᵢ|<∞ 时，X̄ₙ →ᵖ μ。','结论是依概率收敛；先核对独立同分布和期望存在等条件。'],
+['中心极限定理','独立同分布随机变量之和经过中心化和标准化后，分布趋近标准正态。','若 EXᵢ=μ，DXᵢ=σ²>0，则 (ΣXᵢ−nμ)/(σ√n) →ᵈ N(0,1)。\n等价地，√n(X̄−μ)/σ →ᵈ N(0,1)。','这是分布收敛的近似；标准差随求和变为 σ√n。'],
+['棣莫弗—拉普拉斯定理','二项随机变量在适当条件下可用正态分布近似。','若 X∼Bin(n,p)，则 (X−np)/√[np(1−p)] 的分布在 n 大时近似 N(0,1)。','近似离散概率时可使用连续性修正，并注意 p 不应过于接近 0 或 1。'] ]},
+{title:'样本及抽样分布',items:[
+['总体与随机样本','总体描述研究对象的概率分布；简单随机样本是来自总体的独立同分布随机变量。','X₁,…,Xₙ 独立同分布；样本值 x₁,…,xₙ 是观测结果。','统计量只依赖样本，不含未知参数。'],
+['样本均值与样本方差','样本均值描述中心，样本方差描述数据离散程度。','X̄=ΣXᵢ/n；S²=Σ(Xᵢ−X̄)²/(n−1)。\nE(X̄)=μ，D(X̄)=σ²/n；E(S²)=σ²。','S² 使用 n−1 作分母；样本值代入后得到统计量的观测值。'],
+['χ²、t 与 F 分布','三种分布由独立标准正态变量构造，是正态总体统计推断的基础。','Σᵢ₌₁ᵛZᵢ²∼χ²(v)。\nT=Z/√(U/v)∼t(v)，Z∼N(0,1)、U∼χ²(v) 且独立。\nF=(U₁/v₁)/(U₂/v₂)∼F(v₁,v₂)，两个 χ² 变量独立。','自由度与独立性是使用分布表的关键；上分位点按右尾概率定义。'],
+['正态总体的抽样分布','正态总体样本均值和样本方差有精确的抽样分布。','X̄∼N(μ,σ²/n)，(n−1)S²/σ²∼χ²(n−1)。\nX̄ 与 S² 独立；(X̄−μ)/(S/√n)∼t(n−1)。','这些精确结论依赖正态总体和独立同分布样本。'] ]},
+{title:'参数估计',items:[
+['点估计与矩估计','点估计用样本统计量估计未知参数；矩估计以样本矩匹配总体矩。','令 (1/n)ΣXᵢᵏ = Eθ(Xᵏ)，k=1,…,m，联立求未知参数。','估计量是随机变量；估计值是样本观测后得到的数值。'],
+['最大似然估计','选择使观察到的样本联合概率或密度最大的参数值。','L(θ)=∏ᵢf(xᵢ;θ)；θ̂=arg maxθ L(θ)。\n可在适当条件下解 ∂log L/∂θ=0，再检查边界与最大值。','必须考虑参数空间和支持集是否依赖参数；驻点不一定是最大值。'],
+['估计量的评价','无偏性与有效性分别描述估计量的平均偏差和波动。','无偏：Eθ(θ̂)=θ。\n在同一参数的无偏估计量中，方差较小者更有效。','评价时要说明参数范围和比较对象。'],
+['置信区间的基本思想','置信区间利用样本构造随机区间，以预先设定的覆盖概率描述方法。','Pθ(L(X)≤θ≤U(X))=1−α。','参数是固定的，区间在重复抽样中变化；置信度是构造方法的覆盖率。'],
+['正态总体均值的区间估计','对于正态总体，方差已知和未知时分别使用标准正态与 t 枢轴量。','σ² 已知：x̄ ± zα/2 σ/√n。\nσ² 未知：x̄ ± tα/2(n−1) s/√n。','zα/2、tα/2 表示右尾概率为 α/2 的上分位点。'],
+['正态总体方差的区间估计','根据样本方差的 χ² 分布构造方差区间。','[(n−1)s²/χ²α/2(n−1)，(n−1)s²/χ²1−α/2(n−1)]。','这里 χ²α 表示右尾概率为 α 的分位点；标准差区间可对端点开平方。'] ]},
+{title:'假设检验',items:[
+['假设检验的基本步骤','先提出原假设和备择假设，再根据样本判断是否有足够证据拒绝原假设。','提出 H₀、H₁ → 选显著性水平 α → 选统计量与拒绝域 → 计算观测值并作结论。','第一类错误是 H₀ 为真却拒绝 H₀；第二类错误是 H₀ 为假却未拒绝 H₀。未拒绝不等于证明 H₀。'],
+['正态总体均值检验','针对单个正态总体的均值，按方差是否已知选用 Z 或 t 统计量。','H₀: μ=μ₀。σ 已知：Z=(X̄−μ₀)/(σ/√n)。\nσ 未知：T=(X̄−μ₀)/(S/√n)∼t(n−1)。','双侧备择使用两端拒绝域；单侧备择按方向选择左尾或右尾。'],
+['正态总体方差检验','利用正态总体样本方差的 χ² 分布检验方差。','H₀: σ²=σ₀²，统计量 Q=(n−1)S²/σ₀²∼χ²(n−1)。','拒绝域方向由备择假设决定；双侧检验在两尾各分配 α/2。'],
+['临界值与检验结论','临界值将统计量可能取值分为拒绝域与非拒绝域。','双侧 Z 检验：|z|>zα/2 时拒绝 H₀。\n双侧 t 检验：|t|>tα/2(n−1) 时拒绝 H₀。','结论应结合题意写成“在给定显著性水平下拒绝或未拒绝原假设”。'] ]}
+];
+// Each entry pairs a review procedure with a worked illustration.
+const supplements=[
+[
+['列出基本结果；将文字条件翻译成集合；用交、并、补化简事件。','掷一次骰子，A={2,4,6}，B={4,5,6}。则 A∩B={4,6}，A∪B={2,4,5,6}，Aᶜ={1,3,5}。'],
+['先辨认事件关系；能用补事件时先求补事件；合并事件时检查是否重复计数。','若 P(A)=0.4，P(B)=0.5，P(AB)=0.2，则 P(A∪B)=0.4+0.5−0.2=0.7，P(Aᶜ)=0.6。'],
+['明确一次试验的基本结果；判断有序性；分别计数总结果和有利结果。','从 5 人中随机选 2 人，恰有指定的甲被选中：总数 C(5,2)=10，有利数 C(4,1)=4，概率为 4/10。'],
+['先识别已知发生的事件作为条件；用交事件与条件事件的概率之比求值。','一副 52 张牌中任抽一张，已知是红牌，求它是红桃的概率：P(红桃|红牌)=13/26=1/2。'],
+['按互斥且完备的原因分组；计算每组的联合概率；求总概率后再反推。','甲、乙产量各占 60%、40%，次品率分别为 1%、2%。抽到次品的概率为 0.6×0.01+0.4×0.02=0.014；已知次品来自乙的概率为 0.008/0.014=4/7。'],
+['求各事件概率及交的概率；比较 P(AB) 与 P(A)P(B)；多个事件时逐一检查各阶交。','两次独立掷硬币，A 为第一次正面，B 为第二次正面。P(AB)=1/4=P(A)P(B)，故 A、B 独立。']
+],[
+['确定可能取值；逐一求概率；检查非负性和总和。','抛两次公平硬币，X 为正面次数。P(X=0)=1/4，P(X=1)=1/2，P(X=2)=1/4。'],
+['辨认试验次数、独立性及参数含义；选模型后代入概率公式。','每件产品独立地以 0.1 的概率不合格，抽取 3 件，X 为不合格数。X∼Bin(3,0.1)，P(X=1)=3×0.1×0.9²=0.243。'],
+['从事件 X≤x 出发分段计算；检查右连续、边界值和跳跃点。','若 P(X=0)=1/4、P(X=1)=3/4，则 F(x)=0（x<0），1/4（0≤x<1），1（x≥1）。因此 P(X=0)=F(0)−F(0−)=1/4。'],
+['确定密度的非零区间；利用总积分为 1 求参数；在所求区间积分。','设 f(x)=cx，0<x<2，其余为 0。由 ∫₀²cx dx=1 得 c=1/2；P(X<1)=∫₀¹x/2 dx=1/4。'],
+['将上下限分别减去均值并除以标准差；用 Φ 的差或对称性求概率。','若 X∼N(10,4)，则 σ=2，P(X≤12)=Φ((12−10)/2)=Φ(1)≈0.8413。'],
+['确定函数的值域；写出 Fᵧ(y)=P(g(X)≤y)；分段计算并在连续处求导。','若 X∼U(−1,1)，Y=X²，则 0≤y≤1 时 Fᵧ(y)=P(−√y≤X≤√y)=√y，故 fᵧ(y)=1/(2√y)，0<y<1。']
+],[
+['先确定联合分布的支持区域；按事件区域求和或积分；检查总概率为 1。','设 f(x,y)=2，0<y<x<1，其余为 0。则 P(Y<1/2)=∫₀¹ᐟ²∫ᵧ¹2 dxdy=3/4。'],
+['固定要求的分量；沿另一方向在支持区域内求和或积分；写明边缘支持集。','对 f(x,y)=2（0<y<x<1），fₓ(x)=∫₀ˣ2dy=2x，0<x<1；fᵧ(y)=∫ᵧ¹2dx=2(1−y)，0<y<1。'],
+['先求条件变量的边缘密度或概率；以联合分布除以边缘分布；标出条件支持集。','对 f(x,y)=2（0<y<x<1），fₓ(x)=2x。给定 X=x（0<x<1），fᵧ|ₓ(y|x)=1/x，0<y<x。'],
+['先求两个边缘分布；检验联合分布是否在整个平面上等于边缘分布之积。','若 f(x,y)=1，0<x<1 且 0<y<1，其余为 0，则两个边缘密度均为对应区间上的 1，联合密度等于边缘密度之积，X、Y 独立。'],
+['识别均值、标准差及相关系数；先用边缘分布计算单变量概率，再判断是否能使用独立性。','若 (X,Y) 服从二元正态且 ρ=0，P(X≤a,Y≤b)=P(X≤a)P(Y≤b)。若只知道不相关而没有联合正态条件，不能直接这样分解。'],
+['确定变换结果的取值范围；画出 g(x,y)≤z 的区域；对该区域积分或使用卷积。','X、Y 独立且均服从 U(0,1)。令 M=max(X,Y)，则 0≤z≤1 时 Fᴹ(z)=P(X≤z,Y≤z)=z²，故 fᴹ(z)=2z。']
+],[
+['先判断期望是否存在；直接对原分布中的函数值加权，无需先求函数的分布。','若 P(X=0)=1/2，P(X=1)=1/2，则 E(X)=1/2，E(X²)=1/2，E(2X+3)=4。'],
+['先求 E(X) 和 E(X²)；代入方差公式；线性变换时将系数平方。','若 X 为取值 0、1 且成功概率为 p 的变量，则 E(X)=p、E(X²)=p，D(X)=p(1−p)。'],
+['由试验机制选定分布；核对参数定义；代入对应均值和方差。','若 X∼Bin(20,0.2)，则 EX=20×0.2=4，DX=20×0.2×0.8=3.2，标准差为 √3.2。'],
+['先计算 EX、EY 和 E(XY)；求协方差；再用两个标准差标准化。','若 Y=2X+1 且 D(X)=3，则 Cov(X,Y)=2D(X)=6，D(Y)=12，ρ=6/√(3×12)=1。'],
+['明确原点矩或中心矩；分位点题先确认所给的是左尾还是右尾概率。','对标准正态变量 Z，上 0.025 分位点约为 1.96，因为 P(Z>1.96)≈0.025；其二阶中心矩为 1。'],
+['求均值和方差；选定偏差 ε；将数值代入不等式并注意概率不超过 1。','若 EX=10、DX=4，则 P(|X−10|≥4)≤4/16=1/4，因而 P(|X−10|<4)≥3/4。']
+],[
+['固定任意 ε>0；计算或估计偏差概率；证明该概率随 n 增大趋于零。','若 E(Xₙ)=a 且 D(Xₙ)=1/n，由切比雪夫不等式 P(|Xₙ−a|≥ε)≤1/(nε²)→0，所以 Xₙ →ᵖ a。'],
+['识别被平均的变量；核对独立同分布及期望存在；写出平均值收敛到的常数。','独立抛掷一枚正面概率为 0.6 的硬币，令 Xᵢ 表示第 i 次是否正面，则正面频率 X̄ₙ 依概率收敛到 0.6。'],
+['先求单个变量的均值与方差；对和或均值标准化；用标准正态分布近似所求概率。','若独立同分布变量均值为 10、标准差为 2，n=100，则 X̄ 近似服从 N(10,0.04)，P(X̄≤10.2)≈Φ(1)≈0.8413。'],
+['确认二项模型；计算 np 和 np(1−p)；标准化并按需要作连续性修正。','X∼Bin(100,0.5) 时，P(X≤55)≈Φ((55.5−50)/5)=Φ(1.1)≈0.8643。']
+],[
+['先明确总体分布和未知参数；区分随机样本、具体样本值和由样本构造的统计量。','抽取 10 件产品的尺寸时，X₁,…,X₁₀ 表示随机样本；实际测得的 10 个数字是样本值；其平均值是样本均值的观测值。'],
+['求观测值的平均数；计算各离差平方和；除以 n−1 得样本方差。','样本值为 1、2、3，则 x̄=2，s²=[(1−2)²+(2−2)²+(3−2)²]/2=1。'],
+['判断构造统计量所用的正态和 χ² 变量是否独立；记录每个自由度；再查对应分布。','若 Z∼N(0,1)，U∼χ²(9) 且二者独立，则 Z/√(U/9)∼t(9)；上 0.025 分位点约为 2.262。'],
+['识别正态总体及样本容量；均值问题使用 X̄，方差问题使用 (n−1)S²/σ²；按已知条件选枢轴量。','若总体正态且 σ=2，n=16，则 X̄∼N(μ,1/4)；若 σ 未知，(X̄−μ)/(S/4)∼t(15)。']
+],[
+['写出总体矩关于参数的表达式；用相同阶数的样本矩替代；解出参数并检查取值范围。','若 X∼Exp(λ)，EX=1/λ。令 x̄=1/λ，得到矩估计 λ̂=1/x̄（x̄>0）。'],
+['写样本联合密度或概率；化为对数似然；求驻点并检查边界和支持集。','独立样本来自 Bernoulli(p)，L(p)=p^(Σxᵢ)(1−p)^(n−Σxᵢ)。最大似然估计为 p̂=Σxᵢ/n，包括全为 0 或全为 1 的边界情形。'],
+['求估计量期望以检验无偏性；对无偏估计量计算方差并在同一条件下比较。','样本来自均值 μ、方差 σ² 的总体，X̄ 的期望为 μ，故 X̄ 是 μ 的无偏估计量，其方差为 σ²/n。'],
+['选取分布不含未知参数的枢轴量；确定覆盖概率；将不等式变形为参数的上下界。','重复抽样时，用同一方法构造 95% 置信区间，长期来看约 95% 的区间覆盖固定的真实参数；单次算出的区间是否覆盖是确定的。'],
+['识别总体是否正态、σ 是否已知；查对应上分位点；计算标准误并写区间。','n=25，x̄=10，已知 σ=2。95% 置信区间为 10±1.96×2/5，即 [9.216,10.784]。'],
+['确认总体正态；计算自由度 n−1；按右尾定义查两个 χ² 分位点并代入。','n=10，s²=4，95% 区间为 [36/χ²0.025(9),36/χ²0.975(9)]。用 χ² 上分位点约 19.023、2.700，得 [1.89,13.33]。']
+],[
+['根据问题写 H₀ 和 H₁；设定 α；在 H₀ 成立下确定统计量分布和拒绝域；代入样本作结论。','若设 H₀:μ=10，H₁:μ≠10，α=0.05，且已知 σ，则使用双侧 Z 检验，拒绝域为 |Z|>1.96。'],
+['根据备择假设确定单侧或双侧；方差已知用 Z，未知用 t；计算并比较临界值。','n=25，x̄=10.8，σ=2，检验 H₀:μ=10 对 H₁:μ≠10。z=(10.8−10)/(2/5)=2；在 α=0.05 下，2>1.96，拒绝 H₀。'],
+['写出方差的原假设；计算 Q 和自由度；根据备择方向选择 χ² 分布的相应尾部。','n=10，s²=4，H₀:σ²=1，则 q=9×4/1=36。对 H₁:σ²>1 且 α=0.05，χ²0.05(9)≈16.919，因此拒绝 H₀。'],
+['由 H₁ 判断方向；由 α 查对应临界值；将统计量观测值与拒绝域比较。','检验 H₁:μ>μ₀、α=0.05 时，Z 检验的拒绝域为 Z>1.645；若 H₁:μ<μ₀，则拒绝域为 Z<−1.645。']
+]];
+const checks=[
+[['互斥事件是否一定互为对立事件？','不一定。互为对立还要求二者的并为 Ω。'],['P(A∪B) 为什么要减去 P(AB)？','P(A)+P(B) 将交事件计算了两次，所以要减去一次。'],['抽样题什么时候用组合数？','当基本结果按无序集合建模且各集合等可能时，可用组合数。'],['P(A|B) 的分母是什么？','分母是条件事件的概率 P(B)，并要求它大于零。'],['贝叶斯公式的分母如何求？','对所有原因事件求 P(Bᵢ)P(A|Bᵢ) 之和，即 P(A)。'],['两两独立能否直接推出相互独立？','一般不能，还要验证三个及更多事件交的乘积关系。']],
+[['已知分布律后如何求事件概率？','把满足事件条件的所有取值对应的概率相加。'],['泊松近似中 λ 与二项参数是什么关系？','当 n 大、p 小且 np 适当时，取 λ≈np。'],['怎样从分布函数求单点概率？','用跳跃量 F(x)−F(x−)。'],['密度 f(x) 能否直接当作 P(X=x)？','不能。连续型随机变量的单点概率为零，区间概率通过积分求得。'],['正态标准化时除以 σ 还是 σ²？','除以标准差 σ。'],['非单调函数变换为什么不能直接套单分支公式？','同一个 y 可能对应多个原像，应按分支求和，或先用分布函数法。']],
+[['联合密度怎样得到区域概率？','在该区域与密度支持集的交上进行二重积分。'],['求边缘密度时对哪个变量积分？','对要消去的变量积分，积分范围由联合支持集确定。'],['条件密度的分母是什么？','是已知分量在给定值处的边缘密度，且须大于零。'],['仅看支持区域是矩形能否断定独立？','不能，还需验证联合分布可分解为边缘分布之积。'],['二元正态的相关系数为零意味着什么？','在联合正态条件下，两分量独立。'],['求最大值的分布函数应转成什么事件？','{max(X,Y)≤z} 等价于 {X≤z,Y≤z}；只有独立时才可直接将边缘分布相乘。']],
+[['E(X+Y)=EX+EY 是否要求独立？','不要求，只要有关期望存在。'],['D(X+Y) 何时等于 D(X)+D(Y)？','在方差存在且 Cov(X,Y)=0 时成立，独立是充分条件。'],['二项分布的方差与均值是否相同？','一般不同，均值为 np，方差为 np(1−p)。'],['不相关是否总能推出独立？','一般不能；联合正态是一个可以推出独立的特殊情形。'],['方差是哪一阶中心矩？','二阶中心矩。'],['切比雪夫不等式得到的是精确概率吗？','一般只是上界；不需要知道变量的具体分布。']],
+[['依概率收敛的定义量词是什么？','对每个 ε>0，偏差至少为 ε 的概率都趋于零。'],['大数定律中的样本均值收敛到什么？','在相应条件下依概率收敛到共同的总体均值。'],['中心极限定理中和的标准差是什么？','独立同分布且方差为 σ² 时，n 项和的标准差为 σ√n。'],['二项变量 P(X≤k) 作连续性修正时用哪个边界？','用 k+0.5 作为对应连续正态概率的上界。']],
+[['样本均值中的 Xᵢ 与 xᵢ 有什么区别？','Xᵢ 是抽样前的随机变量，xᵢ 是实际观测值。'],['样本方差为什么常用 n−1？','使用 n−1 时，在独立同分布且方差存在的条件下 S² 是总体方差的无偏估计。'],['构造 t 分布时标准正态变量与 χ² 变量需要什么关系？','二者需要独立。'],['正态总体中 X̄ 与 S² 是否独立？','是的；这是正态总体的重要抽样性质。']],
+[['矩估计的等式两边各是什么？','一边是样本矩，另一边是由参数表示的总体矩。'],['求得似然方程的解后还要检查什么？','检查参数取值范围、支持集、边界和是否确为最大值。'],['无偏估计量一定每次都恰好等于真值吗？','不是。无偏只表示其抽样分布的期望等于真值。'],['95% 置信度描述参数的随机性吗？','在这里参数固定；95% 描述重复抽样中区间构造方法的覆盖率。'],['均值区间估计何时使用 t 分布？','正态总体方差未知，以样本标准差代替时使用 t(n−1) 分布。'],['按右尾概率定义时，χ²0.025 与 χ²0.975 哪个更大？','χ²0.025 更大，因此它出现在方差区间的下限分母。']],
+[['未拒绝 H₀ 是否证明 H₀ 为真？','不能；它表示在设定方法和显著性水平下证据不足以拒绝 H₀。'],['均值检验的拒绝域方向由什么决定？','由备择假设决定：大于用右尾，小于用左尾，不等于用双尾。'],['方差检验的统计量自由度是多少？','单个正态总体、用样本方差时为 n−1。'],['双侧检验的总显著性水平为 α 时，每尾分配多少？','对称的双侧 Z 或 t 检验中每尾分配 α/2。']]
+];
+// Connections are expressed as [chapter, item] pairs, with chapter indices starting at zero.
+const connections=[
+[[0,0],[0,1],'事件运算为概率计算提供对象'],[[0,1],[1,2],'分布函数将取值事件转化为概率'],[[0,2],[1,1],'计数方法构造二项分布'],[[0,3],[0,4],'条件概率是全概率与反推的基础'],[[0,4],[2,2],'条件化思想延伸到条件分布'],[[0,5],[2,3],'事件独立推广到随机变量独立'],[[1,0],[3,0],'由分布律计算期望'],[[1,1],[3,2],'常用分布决定相应均值和方差'],[[1,2],[1,4],'正态概率通过分布函数计算'],[[1,3],[2,0],'一维密度推广到联合密度'],[[1,5],[2,5],'函数分布从一维推广到二维'],[[2,0],[2,1],'联合分布通过求和或积分得到边缘分布'],[[2,1],[2,2],'条件密度以边缘密度为分母'],[[2,3],[3,3],'独立变量在二阶矩存在时不相关'],[[2,4],[3,3],'二元正态的不相关与独立等价'],[[3,0],[3,1],'方差由期望定义'],[[3,1],[3,5],'切比雪夫不等式用方差控制偏差概率'],[[3,5],[4,0],'偏差概率上界可以证明依概率收敛'],[[4,0],[4,1],'大数定律用依概率收敛描述平均稳定'],[[4,2],[4,3],'二项分布正态近似是中心极限定理的应用'],[[4,2],[5,1],'样本均值的大样本分布可由中心极限定理近似'],[[5,1],[5,3],'正态样本均值与方差有精确抽样分布'],[[5,2],[5,3],'正态抽样统计量服从 χ² 和 t 分布'],[[5,3],[6,4],'抽样分布用于构造均值置信区间'],[[5,3],[6,5],'χ² 抽样分布用于构造方差置信区间'],[[5,3],[7,1],'抽样分布用于均值检验'],[[6,0],[6,2],'估计量可以从无偏性和方差评价'],[[6,3],[6,4],'枢轴量法用于构造正态均值区间'],[[7,0],[7,3],'备择假设与显著性水平决定拒绝域']
+];
+const extensions=[
+['事件 A 包含于 B 时，A 发生必然导致 B 发生；“至少一个”常用对立事件“一个也没有”处理。A 与 B 互斥时，P(AB)=0。','概率还满足单调性：A⊆B ⇒ P(A)≤P(B)；差事件满足 P(A−B)=P(A)−P(AB)。对于有限多个事件，概率具有有限可加性。','无放回抽样中，各次抽取通常不独立。若总体有 N 件，其中 M 件符合条件，任取 n 件，恰取 k 件符合条件的概率为 C(M,k)C(N−M,n−k)/C(N,n)，其中各组合数有意义。','从左到右按实际顺序列条件：P(AB)=P(A)P(B|A)=P(B)P(A|B)。多阶段问题中，条件必须包含此前已发生的所有事件。','使用前确认各 Bᵢ 两两互斥、并为 Ω，且计算后验时 P(A)>0。树形图中，同一路径的概率相乘，通往同一结果的路径概率相加。','若 A、B 独立，则 A 与 Bᶜ、Aᶜ 与 B、Aᶜ 与 Bᶜ 也独立。若两个正概率事件互斥，它们不独立。'],
+['离散分布可以列成表；对同一个取值的不同结果，概率应先合并。常数归一化问题可利用所有概率之和为 1。','泊松定理：若 pₙ=λ/n，λ>0 固定，则对每个固定的 k≥0，C(n,k)pₙᵏ(1−pₙ)ⁿ⁻ᵏ → e⁻λ λᵏ/k!。二项分布近似泊松分布时取 λ=np。','任意 a<b，P(a<X≤b)=F(b)−F(a)，P(X=a)=F(a)−F(a−)。分布函数的右连续性不能换成左连续。','求常数先积分归一化；求分布函数时应按支持集分段。指数分布满足无记忆性：P(X>s+t|X>s)=P(X>t)，s,t≥0。','标准正态分布关于 0 对称。若 X∼N(μ,σ²)，a≠0，则 aX+b∼N(aμ+b,a²σ²)。独立正态变量之和仍服从正态分布，均值和方差分别相加。','对于离散变量，将所有满足 g(xᵢ)=y 的概率相加。对非单调连续变换可先分段求 Fᵧ；对多分支反函数，在各分支求密度贡献后相加。'],
+['联合分布函数 F(x,y)=P(X≤x,Y≤y)。对矩形区域，P(a<X≤b,c<Y≤d)=F(b,d)−F(a,d)−F(b,c)+F(a,c)。','离散联合分布表按行或列求和得到边缘分布；连续情形通常需要先画支持区域，再确定积分上下限。','对离散情形，条件概率表的对应行或列归一化；对连续情形，条件密度在条件支持集上的积分必须为 1。','独立性要求联合分布在所有实数 x、y 上都可分解；仅检验一个点或支持区域的形状并不足够。独立变量的可测函数仍相互独立。','当 |ρ|<1，令 u=(x−μ₁)/σ₁、v=(y−μ₂)/σ₂，联合密度为 f(x,y)=exp[−(u²−2ρuv+v²)/(2(1−ρ²))]/[2πσ₁σ₂√(1−ρ²)]。两个边缘分布均为正态；ρ=0 时联合密度分解，故独立。','求和可利用卷积；独立离散变量的和满足 P(X+Y=z)=ΣₓP(X=x)P(Y=z−x)。最大值和最小值题先转成两个分量的联合事件。'],
+['二维函数也可直接由联合分布求期望：离散时 E[g(X,Y)]=ΣᵢΣⱼg(xᵢ,yⱼ)pᵢⱼ；连续时为 ∬g(x,y)f(x,y)dxdy。','独立且方差存在时，D(ΣaᵢXᵢ)=Σaᵢ²D(Xᵢ)。一般情况还需加上 2Σᵢ<ⱼaᵢaⱼCov(Xᵢ,Xⱼ)。','几何分布若定义 X 为首次成功所需试验次数，则 EX=1/p，DX=(1−p)/p²；若从 0 开始计数失败次数，均值和取值范围随定义改变。','Cov(aX+b,cY+d)=ac Cov(X,Y)。当两变量方差均大于零，|ρ|=1 表示两者存在几乎处处成立的线性关系。','均值是 E(X)，方差是 E[(X−EX)²]。连续分布的上 α 分位点满足 F(uα)=1−α；离散分布可能因跳跃需要采用广义分位数。','也可写为 P(|X−μ|≥kσ)≤1/k²，k>0。这个不等式为大数定律提供一种证明思路。'],
+['Xₙ →ᵖ a 表示对每个固定 ε>0，P(|Xₙ−a|<ε)→1。它不要求每次观察都接近 a。','伯努利情形可将每次成功记为指示变量，其均值为 p，成功频率就是样本均值。辛钦定理的核心是独立同分布和有限期望。','标准化后所说的收敛是分布收敛，即在极限分布函数的连续点，概率分布函数趋于 Φ。正态近似的效果受样本量和原分布形态影响。','固定 0<p<1 时，X∼Bin(n,p) 的标准化变量趋于 N(0,1)。例如 P(a≤X≤b) 可近似为 Φ((b+0.5−np)/√np(1−p))−Φ((a−0.5−np)/√np(1−p))。'],
+['总体是研究对象的概率分布；参数描述总体，统计量描述样本。简单随机样本要求各 Xᵢ 相互独立且与总体同分布。','Σ(Xᵢ−X̄)²=ΣXᵢ²−nX̄²，可简化手算。样本标准差 S 是 S² 的非负平方根；S 本身不一般是 σ 的无偏估计。','χ² 和 F 分布的取值非负且通常右偏；t 分布关于零对称。t 分布的自由度越大，其形状越接近标准正态。','若总体正态，Z=(X̄−μ)/(σ/√n)∼N(0,1)，Q=(n−1)S²/σ²∼χ²(n−1)。未知 σ 时利用 X̄ 与 S² 的独立性得到 t 统计量。'],
+['样本 k 阶原点矩为 n⁻¹ΣXᵢᵏ。参数有多个时，可用相同数量的总体矩方程求解，但方程应有可接受的解。','离散样本用概率质量函数，连续样本用密度；独立时似然为各项乘积。对数似然便于求导，但必须保留参数约束。','偏差定义为 E(θ̂)−θ。无偏估计量的方差越小，围绕真值的波动越小；比较有效性时应限定为同一参数的无偏估计量。','枢轴量的分布不含未知参数。给定置信度 1−α 后，区间通常由上下尾概率各为 α/2 的概率关系反解得到。','σ 已知用 z 上分位点；σ 未知用 t(n−1) 上分位点。区间长度还受到样本容量、置信度和数据离散程度影响。','χ²α(ν) 指右尾概率为 α 的分位点。因为 χ²α/2(ν)>χ²1−α/2(ν)，较大的分位点位于方差区间下限的分母。'],
+['第一类错误概率在原假设为真时计算，其上限由显著性水平控制；第二类错误概率通常随真实参数值变化。','对右侧检验通常写 H₀:μ≤μ₀、H₁:μ>μ₀；对左侧检验写 H₀:μ≥μ₀、H₁:μ<μ₀。临界值按原假设的边界 μ=μ₀ 确定。','令 ν=n−1、q=(n−1)s²/σ₀²。右侧备择时 q≥χ²α(ν) 拒绝；左侧时 q≤χ²1−α(ν) 拒绝；双侧时 q≤χ²1−α/2(ν) 或 q≥χ²α/2(ν) 拒绝。','双侧检验把显著性水平分配到两尾；单侧检验把全部 α 放在备择方向对应的一尾。连续分布下边界点取等号不改变显著性水平。']
+];
+connections.push([[3,4],[5,2],'分位点用于查找抽样分布的临界值'],[[5,0],[5,1],'样本用于构造均值和方差统计量'],[[6,0],[6,1],'最大似然法是构造点估计的一种方法'],[[5,3],[7,2],'正态样本方差的抽样分布用于方差检验']);
+extensions.forEach((items,i)=>items.forEach((text,j)=>supplements[i][j].push(text)));
+const routes=[['从事件到分布','用集合语言建立模型，再把随机结果数值化。',[[0,0],[0,1],[0,3],[0,5],[1,0],[1,2],[1,3]]],['联合分布与数字特征','由联合结构研究边缘、独立性和相关性。',[[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,3]]],['从样本平均到极限','理解大量观测的稳定性及正态近似。',[[3,1],[3,5],[4,0],[4,1],[4,2],[4,3]]],['从抽样分布到统计推断','利用正态样本的抽样规律构造估计和检验。',[[5,0],[5,1],[5,2],[5,3],[6,3],[6,4],[7,0],[7,1]]]];
+// LaTeX sources for the 核心关系 block, keyed by "chapter,item".
+// Math is wrapped in $...$; text outside $ is plain Chinese.
+const FORMULAS={
+'0,0':'$A\\cup B$：至少一个发生；$A\\cap B$：同时发生；$A^{c}$：$A$ 不发生；$A-B=A\\cap B^{c}$',
+'0,1':'$P(\\Omega)=1$，$P(A)\\ge 0$；互斥事件的概率可加\n$P(A^{c})=1-P(A)$，$P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$',
+'0,2':'$P(A)=\\dfrac{|A|}{|\\Omega|}$；排列 $A_{n}^{k}=\\dfrac{n!}{(n-k)!}$；组合 $C_{n}^{k}=\\dfrac{n!}{k!\\,(n-k)!}$',
+'0,3':'$P(A\\mid B)=\\dfrac{P(A\\cap B)}{P(B)}$，$P(B)>0$\n$P(A_1A_2\\cdots A_n)=P(A_1)P(A_2\\mid A_1)\\cdots P(A_n\\mid A_1A_2\\cdots A_{n-1})$',
+'0,4':'若 $\\{B_i\\}$ 为划分，$P(B_i)>0$，则 $P(A)=\\sum_i P(B_i)P(A\\mid B_i)$\n$P(B_j\\mid A)=\\dfrac{P(B_j)P(A\\mid B_j)}{\\sum_i P(B_i)P(A\\mid B_i)}$',
+'0,5':'$A$、$B$ 独立 $\\Leftrightarrow P(AB)=P(A)P(B)$\n相互独立要求任意有限子集的交的概率都等于各概率之积',
+'1,0':'$p_i=P(X=x_i)\\ge 0$，$\\sum_i p_i=1$；$P(X\\in A)=\\sum_{x_i\\in A}p_i$',
+'1,1':'Bernoulli($p$)：$P(X=1)=p$\nBin($n,p$)：$P(X=k)=C_{n}^{k}p^{k}(1-p)^{n-k}$\nPoisson($\\lambda$)：$P(X=k)=\\dfrac{\\lambda^{k}e^{-\\lambda}}{k!}$，$k=0,1,\\dots$\n几何分布：$P(X=k)=(1-p)^{k-1}p$，$k\\ge 1$',
+'1,2':'$F(x)=P(X\\le x)$；$P(a<X\\le b)=F(b)-F(a)$\n$F$ 单调不减、右连续，$F(-\\infty)=0$，$F(+\\infty)=1$',
+'1,3':'$f(x)\\ge 0$，$\\int_{-\\infty}^{+\\infty}f(x)\\,dx=1$；$F(x)=\\int_{-\\infty}^{x}f(t)\\,dt$\n均匀 $U(a,b)$：$f(x)=\\dfrac{1}{b-a}$，$a<x<b$\n指数 $Exp(\\lambda)$：$f(x)=\\lambda e^{-\\lambda x}$，$x>0$\n正态 $N(\\mu,\\sigma^{2})$：$f(x)=\\dfrac{1}{\\sigma\\sqrt{2\\pi}}\\exp\\!\\left(-\\dfrac{(x-\\mu)^{2}}{2\\sigma^{2}}\\right)$',
+'1,4':'若 $X\\sim N(\\mu,\\sigma^{2})$，则 $Z=\\dfrac{X-\\mu}{\\sigma}\\sim N(0,1)$\n$P(a<X\\le b)=\\Phi\\!\\left(\\dfrac{b-\\mu}{\\sigma}\\right)-\\Phi\\!\\left(\\dfrac{a-\\mu}{\\sigma}\\right)$，$\\Phi(-z)=1-\\Phi(z)$',
+'1,5':'$F_{Y}(y)=P(g(X)\\le y)$\n若 $g$ 严格单调可微且反函数存在，$f_{Y}(y)=f_{X}(g^{-1}(y))\\left|\\dfrac{d\\,g^{-1}(y)}{dy}\\right|$',
+'2,0':'$F(x,y)=P(X\\le x,\\ Y\\le y)$\n离散型：$p_{ij}=P(X=x_i,Y=y_j)$；连续型：$P((X,Y)\\in D)=\\iint_{D}f(x,y)\\,dx\\,dy$',
+'2,1':'离散型：$p_{i\\cdot}=\\sum_j p_{ij}$，$p_{\\cdot j}=\\sum_i p_{ij}$\n连续型：$f_X(x)=\\int f(x,y)\\,dy$，$f_Y(y)=\\int f(x,y)\\,dx$',
+'2,2':'$P(X=x_i\\mid Y=y_j)=\\dfrac{p_{ij}}{p_{\\cdot j}}$\n$f_{X\\mid Y}(x\\mid y)=\\dfrac{f(x,y)}{f_Y(y)}$，其中 $f_Y(y)>0$',
+'2,3':'$F(x,y)=F_X(x)F_Y(y)$\n离散型 $p_{ij}=p_{i\\cdot}\\,p_{\\cdot j}$；连续型 $f(x,y)=f_X(x)f_Y(y)$（几乎处处）',
+'2,4':'$X\\sim N(\\mu_1,\\sigma_1^{2})$，$Y\\sim N(\\mu_2,\\sigma_2^{2})$，$\\rho=\\dfrac{\\mathrm{Cov}(X,Y)}{\\sigma_1\\sigma_2}$\n对二元正态，$\\rho=0\\Leftrightarrow X$ 与 $Y$ 独立',
+'2,5':'$F_Z(z)=\\iint_{g(x,y)\\le z}f(x,y)\\,dx\\,dy$\n独立时和的密度：$f_{X+Y}(z)=\\int_{-\\infty}^{+\\infty}f_X(x)f_Y(z-x)\\,dx$\n独立时 $F_{\\max}(z)=F_X(z)F_Y(z)$，$F_{\\min}(z)=1-[1-F_X(z)][1-F_Y(z)]$',
+'3,0':'离散型 $E(X)=\\sum x_i p_i$；连续型 $E(X)=\\int x f(x)\\,dx$\n$E[g(X)]=\\sum g(x_i)p_i$ 或 $\\int g(x)f(x)\\,dx$\n$E(aX+bY+c)=aE(X)+bE(Y)+c$',
+'3,1':'$D(X)=E[(X-EX)^{2}]=E(X^{2})-[E(X)]^{2}$\n$D(aX+b)=a^{2}D(X)$；$D(X+Y)=D(X)+D(Y)+2\\,\\mathrm{Cov}(X,Y)$',
+'3,2':'Bin($n,p$)：$EX=np$，$DX=np(1-p)$\nPoisson($\\lambda$)：$EX=DX=\\lambda$\n$U(a,b)$：$EX=\\dfrac{a+b}{2}$，$DX=\\dfrac{(b-a)^{2}}{12}$\n$Exp(\\lambda)$：$EX=\\dfrac{1}{\\lambda}$，$DX=\\dfrac{1}{\\lambda^{2}}$\n$N(\\mu,\\sigma^{2})$：$EX=\\mu$，$DX=\\sigma^{2}$',
+'3,3':'$\\mathrm{Cov}(X,Y)=E(XY)-E(X)E(Y)$\n$\\rho=\\dfrac{\\mathrm{Cov}(X,Y)}{\\sqrt{D(X)}\\,\\sqrt{D(Y)}}$，$-1\\le \\rho\\le 1$',
+'3,4':'$k$ 阶原点矩 $E(X^{k})$，$k$ 阶中心矩 $E[(X-EX)^{k}]$\n上 $\\alpha$ 分位点 $u_{\\alpha}$ 满足 $P(X>u_{\\alpha})=\\alpha$（连续分布）',
+'3,5':'$P(|X-EX|\\ge \\varepsilon)\\le \\dfrac{D(X)}{\\varepsilon^{2}}$，$\\varepsilon>0$',
+'4,0':'$X_n\\xrightarrow{P}a\\iff$ 对任意 $\\varepsilon>0$，$P(|X_n-a|\\ge \\varepsilon)\\to 0$',
+'4,1':'伯努利大数定律：独立重复试验的频率 $\\dfrac{n_A}{n}\\xrightarrow{P}p$\n辛钦大数定律：独立同分布且 $E|X_i|<\\infty$ 时，$\\overline{X}_n\\xrightarrow{P}\\mu$',
+'4,2':'若 $EX_i=\\mu$，$DX_i=\\sigma^{2}>0$，则 $\\dfrac{\\sum X_i-n\\mu}{\\sigma\\sqrt{n}}\\xrightarrow{d}N(0,1)$\n等价地，$\\dfrac{\\sqrt{n}(\\overline X-\\mu)}{\\sigma}\\xrightarrow{d}N(0,1)$',
+'4,3':'若 $X\\sim\\mathrm{Bin}(n,p)$，则 $\\dfrac{X-np}{\\sqrt{np(1-p)}}$ 的分布在 $n$ 大时近似 $N(0,1)$',
+'5,0':'$X_1,\\dots,X_n$ 独立同分布；样本值 $x_1,\\dots,x_n$ 是观测结果',
+'5,1':'$\\overline X=\\dfrac{\\sum X_i}{n}$；$S^{2}=\\dfrac{\\sum (X_i-\\overline X)^{2}}{n-1}$\n$E(\\overline X)=\\mu$，$D(\\overline X)=\\dfrac{\\sigma^{2}}{n}$；$E(S^{2})=\\sigma^{2}$',
+'5,2':'$\\sum_{i=1}^{v}Z_i^{2}\\sim\\chi^{2}(v)$\n$T=\\dfrac{Z}{\\sqrt{U/v}}\\sim t(v)$，$Z\\sim N(0,1)$、$U\\sim\\chi^{2}(v)$ 且独立\n$F=\\dfrac{U_1/v_1}{U_2/v_2}\\sim F(v_1,v_2)$，两个 $\\chi^{2}$ 变量独立',
+'5,3':'$\\overline X\\sim N(\\mu,\\sigma^{2}/n)$，$\\dfrac{(n-1)S^{2}}{\\sigma^{2}}\\sim\\chi^{2}(n-1)$\n$\\overline X$ 与 $S^{2}$ 独立；$\\dfrac{\\overline X-\\mu}{S/\\sqrt{n}}\\sim t(n-1)$',
+'6,0':'令 $\\dfrac{1}{n}\\sum X_i^{k}=E_{\\theta}(X^{k})$，$k=1,\\dots,m$，联立求未知参数',
+'6,1':'$L(\\theta)=\\prod_i f(x_i;\\theta)$；$\\hat{\\theta}=\\arg\\max_{\\theta}L(\\theta)$\n可在适当条件下解 $\\dfrac{\\partial \\log L}{\\partial \\theta}=0$，再检查边界与最大值',
+'6,2':'无偏：$E_{\\theta}(\\hat{\\theta})=\\theta$\n在同一参数的无偏估计量中，方差较小者更有效',
+'6,3':'$P_{\\theta}(L(X)\\le \\theta\\le U(X))=1-\\alpha$',
+'6,4':'$\\sigma^{2}$ 已知：$\\bar{x}\\pm z_{\\alpha/2}\\dfrac{\\sigma}{\\sqrt{n}}$\n$\\sigma^{2}$ 未知：$\\bar{x}\\pm t_{\\alpha/2}(n-1)\\dfrac{s}{\\sqrt{n}}$',
+'6,5':'$\\left[\\dfrac{(n-1)s^{2}}{\\chi^{2}_{\\alpha/2}(n-1)},\\ \\dfrac{(n-1)s^{2}}{\\chi^{2}_{1-\\alpha/2}(n-1)}\\right]$',
+'7,0':'提出 $H_0$、$H_1$ → 选显著性水平 $\\alpha$ → 选统计量与拒绝域 → 计算观测值并作结论',
+'7,1':'$H_0:\\ \\mu=\\mu_0$；$\\sigma$ 已知：$Z=\\dfrac{\\overline X-\\mu_0}{\\sigma/\\sqrt{n}}$\n$\\sigma$ 未知：$T=\\dfrac{\\overline X-\\mu_0}{S/\\sqrt{n}}\\sim t(n-1)$',
+'7,2':'$H_0:\\ \\sigma^{2}=\\sigma_0^{2}$，统计量 $Q=\\dfrac{(n-1)S^{2}}{\\sigma_0^{2}}\\sim\\chi^{2}(n-1)$',
+'7,3':'双侧 $Z$ 检验：$|z|>z_{\\alpha/2}$ 时拒绝 $H_0$\n双侧 $t$ 检验：$|t|>t_{\\alpha/2}(n-1)$ 时拒绝 $H_0$'
+};
+const EXAMPLES={
+'0,0':'掷一次骰子，$A=\\{2,4,6\\}$，$B=\\{4,5,6\\}$。则 $A\\cap B=\\{4,6\\}$，$A\\cup B=\\{2,4,5,6\\}$，$A^{c}=\\{1,3,5\\}$。',
+'0,1':'若 $P(A)=0.4$，$P(B)=0.5$，$P(AB)=0.2$，则 $P(A\\cup B)=0.4+0.5-0.2=0.7$，$P(A^{c})=0.6$。',
+'0,2':'从 5 人中随机选 2 人，恰有指定的甲被选中：总数 $C_{5}^{2}=10$，有利数 $C_{4}^{1}=4$，概率为 $\\dfrac{4}{10}$。',
+'0,3':'一副 52 张牌中任抽一张，已知是红牌，求它是红桃的概率：$P(\\text{红桃}\\mid\\text{红牌})=\\dfrac{13}{26}=\\dfrac{1}{2}$。',
+'0,4':'甲、乙产量各占 60%、40%，次品率分别为 1%、2%。抽到次品的概率为 $0.6\\times 0.01+0.4\\times 0.02=0.014$；已知次品来自乙的概率为 $\\dfrac{0.008}{0.014}=\\dfrac{4}{7}$。',
+'0,5':'两次独立掷硬币，$A$ 为第一次正面，$B$ 为第二次正面。$P(AB)=\\dfrac{1}{4}=P(A)P(B)$，故 $A$、$B$ 独立。',
+'1,0':'抛两次公平硬币，$X$ 为正面次数。$P(X=0)=\\dfrac{1}{4}$，$P(X=1)=\\dfrac{1}{2}$，$P(X=2)=\\dfrac{1}{4}$。',
+'1,1':'每件产品独立地以 0.1 的概率不合格，抽取 3 件，$X$ 为不合格数。$X\\sim\\mathrm{Bin}(3,0.1)$，$P(X=1)=3\\times 0.1\\times 0.9^{2}=0.243$。',
+'1,2':'若 $P(X=0)=\\dfrac{1}{4}$、$P(X=1)=\\dfrac{3}{4}$，则 $F(x)=0$（$x<0$），$\\dfrac{1}{4}$（$0\\le x<1$），$1$（$x\\ge 1$）。因此 $P(X=0)=F(0)-F(0^{-})=\\dfrac{1}{4}$。',
+'1,3':'设 $f(x)=cx$，$0<x<2$，其余为 0。由 $\\int_{0}^{2}cx\\,dx=1$ 得 $c=\\dfrac{1}{2}$；$P(X<1)=\\int_{0}^{1}\\dfrac{x}{2}\\,dx=\\dfrac{1}{4}$。',
+'1,4':'若 $X\\sim N(10,4)$，则 $\\sigma=2$，$P(X\\le 12)=\\Phi\\!\\left(\\dfrac{12-10}{2}\\right)=\\Phi(1)\\approx 0.8413$。',
+'1,5':'若 $X\\sim U(-1,1)$，$Y=X^{2}$，则 $0\\le y\\le 1$ 时 $F_{Y}(y)=P(-\\sqrt{y}\\le X\\le \\sqrt{y})=\\sqrt{y}$，故 $f_{Y}(y)=\\dfrac{1}{2\\sqrt{y}}$，$0<y<1$。',
+'2,0':'设 $f(x,y)=2$，$0<y<x<1$，其余为 0。则 $P(Y<\\tfrac{1}{2})=\\int_{0}^{1/2}\\!\\int_{y}^{1}2\\,dx\\,dy=\\dfrac{3}{4}$。',
+'2,1':'对 $f(x,y)=2$（$0<y<x<1$），$f_X(x)=\\int_{0}^{x}2\\,dy=2x$，$0<x<1$；$f_Y(y)=\\int_{y}^{1}2\\,dx=2(1-y)$，$0<y<1$。',
+'2,2':'对 $f(x,y)=2$（$0<y<x<1$），$f_X(x)=2x$。给定 $X=x$（$0<x<1$），$f_{Y\\mid X}(y\\mid x)=\\dfrac{1}{x}$，$0<y<x$。',
+'2,3':'若 $f(x,y)=1$，$0<x<1$ 且 $0<y<1$，其余为 0，则两个边缘密度均为对应区间上的 1，联合密度等于边缘密度之积，$X$、$Y$ 独立。',
+'2,4':'若 $(X,Y)$ 服从二元正态且 $\\rho=0$，$P(X\\le a,Y\\le b)=P(X\\le a)P(Y\\le b)$。若只知道不相关而没有联合正态条件，不能直接这样分解。',
+'2,5':'$X$、$Y$ 独立且均服从 $U(0,1)$。令 $M=\\max(X,Y)$，则 $0\\le z\\le 1$ 时 $F_M(z)=P(X\\le z,Y\\le z)=z^{2}$，故 $f_M(z)=2z$。',
+'3,0':'若 $P(X=0)=\\dfrac{1}{2}$，$P(X=1)=\\dfrac{1}{2}$，则 $E(X)=\\dfrac{1}{2}$，$E(X^{2})=\\dfrac{1}{2}$，$E(2X+3)=4$。',
+'3,1':'若 $X$ 为取值 0、1 且成功概率为 $p$ 的变量，则 $E(X)=p$、$E(X^{2})=p$，$D(X)=p(1-p)$。',
+'3,2':'若 $X\\sim\\mathrm{Bin}(20,0.2)$，则 $EX=20\\times 0.2=4$，$DX=20\\times 0.2\\times 0.8=3.2$，标准差为 $\\sqrt{3.2}$。',
+'3,3':'若 $Y=2X+1$ 且 $D(X)=3$，则 $\\mathrm{Cov}(X,Y)=2D(X)=6$，$D(Y)=12$，$\\rho=\\dfrac{6}{\\sqrt{3\\times 12}}=1$。',
+'3,4':'对标准正态变量 $Z$，上 0.025 分位点约为 1.96，因为 $P(Z>1.96)\\approx 0.025$；其二阶中心矩为 1。',
+'3,5':'若 $EX=10$、$DX=4$，则 $P(|X-10|\\ge 4)\\le \\dfrac{4}{16}=\\dfrac{1}{4}$，因而 $P(|X-10|<4)\\ge \\dfrac{3}{4}$。',
+'4,0':'若 $E(X_n)=a$ 且 $D(X_n)=1/n$，由切比雪夫不等式 $P(|X_n-a|\\ge \\varepsilon)\\le \\dfrac{1}{n\\varepsilon^{2}}\\to 0$，所以 $X_n\\xrightarrow{P}a$。',
+'4,1':'独立抛掷一枚正面概率为 0.6 的硬币，令 $X_i$ 表示第 $i$ 次是否正面，则正面频率 $\\overline{X}_n$ 依概率收敛到 0.6。',
+'4,2':'若独立同分布变量均值为 10、标准差为 2，$n=100$，则 $\\overline X$ 近似服从 $N(10,0.04)$，$P(\\overline X\\le 10.2)\\approx \\Phi(1)\\approx 0.8413$。',
+'4,3':'$X\\sim\\mathrm{Bin}(100,0.5)$ 时，$P(X\\le 55)\\approx \\Phi\\!\\left(\\dfrac{55.5-50}{5}\\right)=\\Phi(1.1)\\approx 0.8643$。',
+'5,0':'抽取 10 件产品的尺寸时，$X_1,\\dots,X_{10}$ 表示随机样本；实际测得的 10 个数字是样本值；其平均值是样本均值的观测值。',
+'5,1':'样本值为 1、2、3，则 $\\bar x=2$，$s^{2}=\\dfrac{(1-2)^{2}+(2-2)^{2}+(3-2)^{2}}{2}=1$。',
+'5,2':'若 $Z\\sim N(0,1)$，$U\\sim\\chi^{2}(9)$ 且二者独立，则 $\\dfrac{Z}{\\sqrt{U/9}}\\sim t(9)$；上 0.025 分位点约为 2.262。',
+'5,3':'若总体正态且 $\\sigma=2$，$n=16$，则 $\\overline X\\sim N(\\mu,\\tfrac{1}{4})$；若 $\\sigma$ 未知，$\\dfrac{\\overline X-\\mu}{S/4}\\sim t(15)$。',
+'6,0':'若 $X\\sim Exp(\\lambda)$，$EX=1/\\lambda$。令 $\\bar x=1/\\lambda$，得到矩估计 $\\hat\\lambda=1/\\bar x$（$\\bar x>0$）。',
+'6,1':'独立样本来自 Bernoulli($p$)，$L(p)=p^{\\sum x_i}(1-p)^{\\,n-\\sum x_i}$。最大似然估计为 $\\hat p=\\dfrac{\\sum x_i}{n}$，包括全为 0 或全为 1 的边界情形。',
+'6,2':'样本来自均值 $\\mu$、方差 $\\sigma^{2}$ 的总体，$\\overline X$ 的期望为 $\\mu$，故 $\\overline X$ 是 $\\mu$ 的无偏估计量，其方差为 $\\sigma^{2}/n$。',
+'6,3':'重复抽样时，用同一方法构造 95% 置信区间，长期来看约 95% 的区间覆盖固定的真实参数；单次算出的区间是否覆盖是确定的。',
+'6,4':'$n=25$，$\\bar x=10$，已知 $\\sigma=2$。95% 置信区间为 $10\\pm 1.96\\times\\dfrac{2}{5}$，即 $[9.216,\\ 10.784]$。',
+'6,5':'$n=10$，$s^{2}=4$，95% 区间为 $\\left[\\dfrac{36}{\\chi^{2}_{0.025}(9)},\\ \\dfrac{36}{\\chi^{2}_{0.975}(9)}\\right]$。用 $\\chi^{2}$ 上分位点约 19.023、2.700，得 $[1.89,\\ 13.33]$。',
+'7,0':'若设 $H_0:\\ \\mu=10$，$H_1:\\ \\mu\\ne 10$，$\\alpha=0.05$，且已知 $\\sigma$，则使用双侧 $Z$ 检验，拒绝域为 $|Z|>1.96$。',
+'7,1':'$n=25$，$\\bar x=10.8$，$\\sigma=2$，检验 $H_0:\\ \\mu=10$ 对 $H_1:\\ \\mu\\ne 10$。$z=\\dfrac{10.8-10}{2/5}=2$；在 $\\alpha=0.05$ 下，$2>1.96$，拒绝 $H_0$。',
+'7,2':'$n=10$，$s^{2}=4$，$H_0:\\ \\sigma^{2}=1$，则 $q=9\\times 4/1=36$。对 $H_1:\\ \\sigma^{2}>1$ 且 $\\alpha=0.05$，$\\chi^{2}_{0.05}(9)\\approx 16.919$，因此拒绝 $H_0$。',
+'7,3':'检验 $H_1:\\ \\mu>\\mu_0$、$\\alpha=0.05$ 时，$Z$ 检验的拒绝域为 $Z>1.645$；若 $H_1:\\ \\mu<\\mu_0$，则拒绝域为 $Z<-1.645$。'
+};
+function renderTex(src,display){
+  try{
+    if(window.katex&&typeof katex.renderToString==='function'){
+      return katex.renderToString(src,{displayMode:!!display,throwOnError:false,strict:false,trust:false});
+    }
+  }catch(e){}
+  return '<span class="mathraw">'+esc(src)+'</span>';
+}
+function renderRich(text,dispInline){
+  if(text==null)return '';
+  return String(text).split('\n').map(function(line){
+    const parts=line.split('$');
+    if(parts.length===1){return '<div class="fline">'+esc(line)+'</div>';}
+    if(parts.length===3&&parts[0]===''&&parts[2]===''){
+      return '<div class="fline math">'+renderTex(parts[1],true)+'</div>';
+    }
+    let html='';
+    for(let k=0;k<parts.length;k++){
+      html+=(k%2)?('<span class="mth">'+renderTex((dispInline===false?'':'\\displaystyle ')+parts[k],false)+'</span>'):esc(parts[k]);
+    }
+    return '<div class="fline">'+html+'</div>';
+  }).join('');
+}
+const tree=document.getElementById('tree'),detail=document.getElementById('detail'),search=document.getElementById('search'),crumb=document.getElementById('crumb');let open=new Set(),selected=null,treeMode='list',readScale=1;
+const LS_PROG='prob_progress_v1';let progress={},progTs=0,sbClient=null,sbUser=null,cloudBusy=false,pushTimer=null,pushAgain=false;
+try{const saved=JSON.parse(localStorage.getItem(LS_PROG)||'null');if(saved&&saved.marks&&typeof saved.marks==='object'){progress=saved.marks;progTs=Number(saved.ts)||0}}catch(e){}
+function pkey(i,j){return i+','+j}
+function pmark(i,j){const m=progress[pkey(i,j)];return m&&typeof m==='object'?m:{}}
+function saveLocal(){try{localStorage.setItem(LS_PROG,JSON.stringify({marks:progress,ts:progTs}))}catch(e){}}
+function markHtml(i,j,big){const m=pmark(i,j),k=m.k?' on':'',e=m.e?' on':'';if(big)return `<span class="dmarks"><span class="dmarks-label">复习进度</span><button class="mkbig${k}" data-mark="k" data-i="${i}" data-j="${j}" aria-pressed="${!!m.k}" title="标记已复习知识点">知识点</button><button class="mkbig${e}" data-mark="e" data-i="${i}" data-j="${j}" aria-pressed="${!!m.e}" title="标记已复习习题">习题</button><span class="dmarks-state${m.k&&m.e?' done':''}" data-for="${i},${j}">${m.k&&m.e?'已完成':(m.k||m.e?'还差'+(m.k?'习题':'知识点'):'未开始')}</span></span>`;return `<span class="marks"><button class="mk${k}" data-mark="k" data-i="${i}" data-j="${j}" aria-pressed="${!!m.k}" title="复习知识点：${m.k?'已勾选，点击取消':'未勾选'}">知</button><button class="mk${e}" data-mark="e" data-i="${i}" data-j="${j}" aria-pressed="${!!m.e}" title="复习习题：${m.e?'已勾选，点击取消':'未勾选'}">题</button></span>`}
+function updateProgress(){let total=0,k=0,e2=0,done=0;chapters.forEach((c,i)=>{total+=c.items.length;c.items.forEach((_,j)=>{const m=pmark(i,j);if(m.k)k++;if(m.e)e2++;if(m.k&&m.e)done++})});const n=document.getElementById('progN');if(!n)return;n.textContent=done+' / '+total+' 完成';const kk=document.getElementById('pgK');if(kk)kk.textContent=k;const ee=document.getElementById('pgE');if(ee)ee.textContent=e2;const left=document.getElementById('pgLeft');if(left)left.textContent=total-done;const bar=document.getElementById('progBar');if(bar)bar.style.width=(total?done/total*100:0)+'%'}
+function syncMarkUI(){document.querySelectorAll('[data-mark]').forEach(function(b){const i=Number(b.dataset.i),j=Number(b.dataset.j),m=pmark(i,j),on=!!m[b.dataset.mark];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));if(b.classList.contains('mk'))b.title=(b.dataset.mark==='k'?'复习知识点':'复习习题')+'：'+(on?'已勾选，点击取消':'未勾选')});document.querySelectorAll('.dmarks-state').forEach(function(el){const p=el.dataset.for.split(','),m=pmark(Number(p[0]),Number(p[1]));el.textContent=m.k&&m.e?'已完成':(m.k||m.e?'还差'+(m.k?'习题':'知识点'):'未开始');el.classList.toggle('done',!!(m.k&&m.e))})}
+function setSyncState(t){const el=document.getElementById('syncState');if(el)el.textContent=t}
+function refreshAcc(){const b=document.getElementById('syncAcc');if(!b)return;if(sbUser){const p=window.LeoAuth&&window.LeoAuth.profile?window.LeoAuth.profile():null;const meta=sbUser.user_metadata||{};const nick=(p&&(p.nickname||p.username))||meta.nickname||meta.username||(sbUser.email||'').split('@')[0]||'已登录';b.textContent=nick+' · 已同步';b.classList.add('on');b.title='账号：'+(sbUser.email||nick)+'（点击查看）'}else{b.textContent='登录同步';b.classList.remove('on');b.title='登录后进度自动同步到云端'}}
+function pushCloud(){if(!sbClient||!sbUser)return;if(cloudBusy){pushAgain=true;return}cloudBusy=true;setSyncState('同步中…');sbClient.from('prob_progress').upsert({user_id:sbUser.id,data:{marks:progress,ts:progTs},updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(function(res){cloudBusy=false;if(res&&res.error){setSyncState('同步失败');return}setSyncState('已同步');if(pushAgain){pushAgain=false;pushCloud()}}).catch(function(){cloudBusy=false;setSyncState('同步失败')})}
+function pullCloud(){if(!sbClient||!sbUser)return;setSyncState('同步中…');sbClient.from('prob_progress').select('data').eq('user_id',sbUser.id).maybeSingle().then(function(res){if(res&&res.error){setSyncState('读取失败');return}const cloud=res&&res.data&&res.data.data;const cts=(cloud&&Number(cloud.ts))||0;if(cloud&&cloud.marks&&cts>progTs){progress=cloud.marks;progTs=cts;saveLocal();draw();syncMarkUI();updateProgress();setSyncState('已同步')}else{pushCloud()}}).catch(function(){setSyncState('同步失败')})}
+function schedulePush(){if(!sbUser){setSyncState('本地保存 · 登录后同步');return}setSyncState('待同步…');if(pushTimer)clearTimeout(pushTimer);pushTimer=setTimeout(function(){pushTimer=null;pushCloud()},600)}
+function toggleMark(i,j,field){if(field!=='k'&&field!=='e')return;const m=pmark(i,j),next={k:!!m.k,e:!!m.e};next[field]=!next[field];progress[pkey(i,j)]=next;progTs=Date.now();saveLocal();draw();syncMarkUI();updateProgress();schedulePush()}
+function initAccount(){const b=document.getElementById('syncAcc');if(b)b.addEventListener('click',function(){if(window.LeoAuth)window.LeoAuth.open()});if(!window.LeoAuth){setSyncState('本地保存 · 登录后同步');return}window.LeoAuth.onChange(function(user){sbUser=user||null;sbClient=sbUser?window.LeoAuth.client():null;refreshAcc();if(sbUser){if(window.LeoAuth.refreshProfile)Promise.resolve(window.LeoAuth.refreshProfile()).then(refreshAcc).catch(function(){});pullCloud()}else{setSyncState('本地保存 · 登录后同步')}});Promise.resolve(window.LeoAuth.ready()).then(function(){refreshAcc()})}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const modeBar=document.createElement('div');modeBar.className='tree-modes';modeBar.innerHTML='<button data-mode="list" class="active" aria-pressed="true">目录</button><button data-mode="map" aria-pressed="false">知识图谱</button>';tree.before(modeBar);const mapBox=document.createElement('div');mapBox.className='map';mapBox.hidden=true;tree.after(mapBox);
+const readerTools=document.createElement('div');readerTools.className='reader-tools';readerTools.innerHTML='<button data-view="routes">学习路线</button><button data-view="relations">知识联系</button><button data-view="continuous">连续阅读</button><button data-size="-1" title="缩小阅读字号" aria-label="缩小阅读字号">A−</button><button data-size="1" title="放大阅读字号" aria-label="放大阅读字号">A＋</button>';document.querySelector('.reader-top').append(readerTools);
+readerTools.insertAdjacentHTML('afterbegin','<button data-view="guide">复习速查</button>');
+readerTools.insertAdjacentHTML('beforeend','<button id="themeToggle" aria-pressed="false" title="主题：跟随系统">主题：跟随系统</button>');
+const themeToggle=document.getElementById('themeToggle');
+const themeMql=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+let themeMode='auto';try{const v=localStorage.getItem('aurora_theme');if(v==='light'||v==='dark'||v==='auto')themeMode=v}catch(e){}
+function themeResolved(){return themeMode==='auto'?((themeMql&&themeMql.matches)?'dark':'light'):themeMode}
+function themeModeLabel(){return themeMode==='auto'?'跟随系统':(themeMode==='dark'?'深色':'浅色')}
+function paintTheme(){const dark=themeResolved()==='dark';document.body.dataset.theme=dark?'night':'day';themeToggle.textContent='主题：'+themeModeLabel();themeToggle.setAttribute('aria-pressed',String(dark));themeToggle.title='当前'+(dark?'深色':'浅色')+'，点击切换'}
+function setThemeMode(m){themeMode=m;try{localStorage.setItem('aurora_theme',m)}catch(e){}paintTheme()}
+paintTheme();
+if(themeMql){const onSys=()=>{if(themeMode==='auto')paintTheme()};if(themeMql.addEventListener)themeMql.addEventListener('change',onSys);else if(themeMql.addListener)themeMql.addListener(onSys)}
+window.addEventListener('storage',e=>{if(e.key!=='aurora_theme')return;const v=e.newValue;themeMode=(v==='light'||v==='dark'||v==='auto')?v:'auto';paintTheme()});
+themeToggle.addEventListener('click',()=>setThemeMode(themeMode==='auto'?'light':(themeMode==='light'?'dark':'auto')));
+function draw(){const q=search.value.trim().toLowerCase();let count=0;const groups=chapters.map((c,i)=>({c,i,matches:c.items.map((v,j)=>({v,j})).filter(({v,j})=>!q||(c.title+' '+v.join(' ')+' '+supplements[i][j].join(' ')+' '+checks[i][j].join(' ')).toLowerCase().includes(q))})).filter(g=>g.matches.length);tree.innerHTML='<div class="root">●　概率论与数理统计</div>'+groups.map(({c,i,matches})=>{count+=matches.length;let expanded=q||open.has(i);return `<div class="chapter"><button class="chbtn" data-ch="${i}" aria-expanded="${!!expanded}"><span class="num">${String(i+1).padStart(2,'0')}</span><strong>${esc(c.title)}</strong><span class="arrow">${expanded?'−':'+'}</span></button>${expanded?'<div class="nodes">'+matches.map(({v,j})=>`<span class="node-line"><button class="node ${selected&&selected[0]===i&&selected[1]===j?'active':''}" data-node="${i},${j}">${esc(v[0])}</button>${markHtml(i,j)}</span>`).join('')+'</div>':''}</div>`}).join('');if(!count)tree.innerHTML+='<div class="empty">没有找到相关知识点。</div>';mapBox.innerHTML='<div class="map-inner"><div class="map-root">概率论与数理统计</div>'+groups.map(({c,i,matches})=>`<div class="map-chapter"><button data-ch="${i}" aria-expanded="${!!(q||open.has(i))}">${String(i+1).padStart(2,'0')}　${esc(c.title)}　${q||open.has(i)?'−':'+'}</button>${q||open.has(i)?'<div class="map-leaves">'+matches.map(({v,j})=>`<button data-node="${i},${j}" class="${selected&&selected[0]===i&&selected[1]===j?'active':''}">${esc(v[0])}</button>`).join('')+'</div>':''}</div>`).join('')+(groups.length?'':'<div class="map-empty">没有找到相关知识点。</div>')+'</div>';tree.hidden=treeMode!=='list';mapBox.hidden=treeMode!=='map';modeBar.querySelectorAll('button').forEach(b=>{const active=b.dataset.mode===treeMode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});updateProgress()}
+function overview(){selected=null;crumb.textContent='';detail.innerHTML='<div class="eyebrow">知识总览 · 01—08</div><h2>从概率到统计推断</h2><p class="lead">从随机事件与分布出发，经过数字特征和极限定理，连接样本、估计与检验。</p><div class="formula">事件与概率 → 随机变量与分布 → 数字特征 → 极限定理\n总体与样本 → 抽样分布 → 参数估计 → 假设检验</div><div class="overview">'+chapters.map((c,i)=>`<button data-over="${i}"><b>第 ${i+1} 章</b>${esc(c.title)}<div class="hint">${c.items.length} 个知识点</div></button>`).join('')+'</div>';draw()}
+function drillHtml(i,j){var qs=(window.DRILL||{})[i+','+j];if(!qs||!qs.length)return '';return '<h3>知识点精练</h3><div class="drill">'+qs.map(function(d){return '<div class="drill-q"><div class="dq-head">题 '+d.no+'</div><div class="dq-body">'+d.q+'</div><details class="drill-sol"><summary>查看解析</summary><div class="ds-body">'+(d.a||'<p class="ds-empty">原书未给解析</p>')+'</div></details></div>'}).join('')+'</div>'}function nodeBody(i,j){let c=chapters[i],v=c.items[j],extra=supplements[i][j],check=checks[i][j],related=connections.filter(e=>(e[0][0]===i&&e[0][1]===j)||(e[1][0]===i&&e[1][1]===j));return `<div class="eyebrow">第 ${i+1} 章 · ${esc(c.title)}　 /　${String(j+1).padStart(2,'0')}</div><h2>${esc(v[0])}</h2>${markHtml(i,j,true)}<p class="lead">${esc(v[1])}</p><h3>核心关系</h3><div class="formula">${renderRich(FORMULAS[i+','+j]||v[2])}</div><h3>补充要点</h3><p>${esc(extra[2])}</p><h3>解题思路</h3><p>${esc(extra[0])}</p><h3>例题与分析</h3><div class="example">${renderRich(EXAMPLES[i+','+j]||extra[1],false)}</div><h3>理解与辨析</h3><p class="note">${esc(v[3])}</p><h3>自我检验</h3><details class="self-check"><summary>${esc(check[0])}</summary><p>${esc(check[1])}</p></details>${drillHtml(i,j)}${related.length?'<h3>前后联系</h3><div class="related">'+related.map(e=>{let from=e[0][0]===i&&e[0][1]===j,other=from?e[1]:e[0];return `<button data-node="${other.join(',')}" title="${esc(e[2])}">${from?'→':'←'} ${esc(chapters[other[0]].items[other[1]][0])}</button>`}).join('')+'</div>':''}`}
+function show(i,j){selected=[i,j];open.add(i);crumb.textContent=` / 第 ${i+1} 章 / ${chapters[i].items[j][0]}`;detail.innerHTML=nodeBody(i,j)+`<div class="links">${j>0?`<button data-node="${i},${j-1}">← ${esc(chapters[i].items[j-1][0])}</button>`:''}${j<chapters[i].items.length-1?`<button data-node="${i},${j+1}">${esc(chapters[i].items[j+1][0])} →</button>`:''}<button data-read="${i}">连续阅读本章</button></div>`;draw();detail.scrollTop=0}
+function showRoutes(){crumb.textContent=' / 学习路线';detail.innerHTML='<div class="eyebrow">知识总览</div><h2>学习路线</h2><p class="lead">沿概念之间的关系，串联相邻章节。</p>'+routes.map((r,i)=>`<section class="route"><h3>${String(i+1).padStart(2,'0')}　${esc(r[0])}</h3><p>${esc(r[1])}</p><div class="route-steps">${r[2].map((p,k)=>`${k?'<span>→</span>':''}<button data-node="${p.join(',')}">${esc(chapters[p[0]].items[p[1]][0])}</button>`).join('')}</div></section>`).join('');detail.scrollTop=0}
+function showRelations(){crumb.textContent=' / 知识联系';detail.innerHTML='<div class="eyebrow">知识总览</div><h2>知识联系</h2><p class="lead">按概念之间的推导与应用关系，回顾整门课程。</p>'+connections.map(e=>`<section class="route"><div class="route-steps"><button data-node="${e[0].join(',')}">${esc(chapters[e[0][0]].items[e[0][1]][0])}</button><span>→</span><button data-node="${e[1].join(',')}">${esc(chapters[e[1][0]].items[e[1][1]][0])}</button></div><p>${esc(e[2])}。</p></section>`).join('');detail.scrollTop=0}
+function readChapter(i){selected=null;open.add(i);crumb.textContent=` / 第 ${i+1} 章 / 连续阅读`;detail.innerHTML=`<div class="eyebrow">第 ${i+1} 章</div><h2>${esc(chapters[i].title)} · 连续阅读</h2><p class="lead">按知识树顺序复习本章内容。</p>`+chapters[i].items.map((_,j)=>`<section class="continuous-section">${nodeBody(i,j)}</section>`).join('')+`<div class="links">${i>0?`<button data-read="${i-1}">← 上一章</button>`:''}${i<chapters.length-1?`<button data-read="${i+1}">下一章 →</button>`:''}</div>`;draw();detail.scrollTop=0}
+function showGuide(){crumb.textContent=' / 复习速查';detail.innerHTML=`<div class="eyebrow">知识总览</div><h2>复习速查</h2><p class="lead">按模型、条件和所求量选择方法，再回到知识点查看推导与例题。</p><h3>常用分布</h3><div class="table-wrap"><table class="guide-table"><thead><tr><th>分布</th><th>模型与参数</th><th>期望</th><th>方差</th></tr></thead><tbody><tr><td><button data-node="1,1">两点分布</button></td><td>一次试验，成功概率 p</td><td>p</td><td>p(1−p)</td></tr><tr><td><button data-node="1,1">二项分布</button></td><td>n 次独立重复试验，成功次数</td><td>np</td><td>np(1−p)</td></tr><tr><td><button data-node="1,1">泊松分布</button></td><td>计数变量，参数 λ&gt;0</td><td>λ</td><td>λ</td></tr><tr><td><button data-node="1,1">几何分布</button></td><td>首次成功的试验次数，0&lt;p≤1</td><td>1/p</td><td>(1−p)/p²</td></tr><tr><td><button data-node="1,3">均匀分布</button></td><td>U(a,b)，a&lt;b</td><td>(a+b)/2</td><td>(b−a)²/12</td></tr><tr><td><button data-node="1,3">指数分布</button></td><td>Exp(λ)，速率 λ&gt;0</td><td>1/λ</td><td>1/λ²</td></tr><tr><td><button data-node="1,4">正态分布</button></td><td>N(μ,σ²)，σ&gt;0</td><td>μ</td><td>σ²</td></tr></tbody></table></div><h3>统计推断方法</h3><div class="table-wrap"><table class="guide-table"><thead><tr><th>问题</th><th>条件</th><th>使用的统计量或分布</th></tr></thead><tbody><tr><td><button data-node="6,4">均值区间估计</button></td><td>单个正态总体，σ 已知</td><td>Z；标准误 σ/√n</td></tr><tr><td><button data-node="6,4">均值区间估计</button></td><td>单个正态总体，σ 未知</td><td>t(n−1)；标准误 S/√n</td></tr><tr><td><button data-node="6,5">方差区间估计</button></td><td>单个正态总体</td><td>χ²(n−1)，注意上下分位点顺序</td></tr><tr><td><button data-node="7,1">均值假设检验</button></td><td>σ 已知用 Z；未知用 t</td><td>由备择假设确定左尾、右尾或双尾</td></tr><tr><td><button data-node="7,2">方差假设检验</button></td><td>单个正态总体</td><td>χ²(n−1)；由备择假设确定拒绝域</td></tr></tbody></table></div><h3>概率计算选择</h3><p>等可能的有限结果：计数与古典概型；已知条件或分阶段：条件概率与乘法公式；已知多个可能原因：全概率与贝叶斯公式；已知分布：求和或积分；随机变量函数：先确定取值范围，再使用分布函数或变换方法。</p><div class="links"><button data-node="0,2">古典概型</button><button data-node="0,4">全概率与贝叶斯公式</button><button data-node="2,5">函数的分布</button></div>`;detail.scrollTop=0}
+document.addEventListener('click',e=>{const mk=e.target.closest('[data-mark]');if(!mk)return;e.preventDefault();toggleMark(Number(mk.dataset.i),Number(mk.dataset.j),mk.dataset.mark)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-view="guide"]'))showGuide()});
+document.addEventListener('click',e=>{let ch=e.target.closest('[data-ch]'),n=e.target.closest('[data-node]'),o=e.target.closest('[data-over]'),mode=e.target.closest('[data-mode]'),view=e.target.closest('[data-view]'),size=e.target.closest('[data-size]'),read=e.target.closest('[data-read]');if(ch){let i=+ch.dataset.ch;open.has(i)?open.delete(i):open.add(i);draw()}if(n){let [i,j]=n.dataset.node.split(',').map(Number);show(i,j);if(matchMedia('(max-width:760px)').matches)document.querySelector('.reader').scrollIntoView({behavior:'smooth'})}if(o){let i=+o.dataset.over;open.add(i);show(i,0)}if(mode){treeMode=mode.dataset.mode;draw()}if(view){if(view.dataset.view==='routes')showRoutes();if(view.dataset.view==='relations')showRelations();if(view.dataset.view==='continuous')readChapter(selected?selected[0]:0)}if(size){readScale=Math.max(.85,Math.min(1.4,Math.round((readScale+Number(size.dataset.size)*.1)*100)/100));detail.style.setProperty('--read-scale',readScale)}if(read)readChapter(+read.dataset.read)});document.getElementById('expand').onclick=()=>{chapters.forEach((_,i)=>open.add(i));draw()};document.getElementById('collapse').onclick=()=>{open.clear();search.value='';draw()};document.getElementById('home').onclick=overview;search.addEventListener('input',draw);overview();initAccount();
+</script></body></html>
+

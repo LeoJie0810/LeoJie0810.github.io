@@ -1,0 +1,64 @@
+# Aurora 主题配置
+
+menu:
+  首页: /
+  文章: /archives/
+  分类: /categories/
+  标签: /tags/
+  关于: /about/
+  留言: /talk/
+
+favicon: /media/favicon.png
+avatar: /media/avatar-128.jpg
+background: /media/bg-full.jpg
+
+# 首页副标题（打字机轮播）
+subtitle:
+  - 走好选择的路，别走选择好的路
+  - 记录学习、编程与生活
+  - Welcome to Leo's Blog
+
+hero:
+  title: Leo's Blog
+  desc: 一个人的博客
+  button1:
+    text: 留言板
+    link: /talk/
+  button2:
+    text: 阅读文章
+    link: /archives/
+
+footer_text: Leo's Blog
+since: 2021
+
+# 音乐播放器（本地 42 首）
+music:
+  enable: true
+  theme: '#e8a45c'
+  volume: 0.6
+
+# 看板娘
+live2d:
+  enable: true
+  model: /live2d_models/poi/poi.model.json
+  width: 150
+  height: 300
+
+# 首页快捷入口卡片
+cards:
+  - title: 文章归档
+    desc: 学习笔记与生活随想
+    link: /archives/
+    icon: book
+  - title: 分类标签
+    desc: 按主题快速查找
+    link: /categories/
+    icon: tag
+  - title: 关于我
+    desc: 嵌入式 · 机器人 · 前端
+    link: /about/
+    icon: user
+  - title: 留言板
+    desc: 想说点什么就写在这
+    link: /talk/
+    icon: pen

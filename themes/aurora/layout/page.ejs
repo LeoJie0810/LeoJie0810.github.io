@@ -1,0 +1,56 @@
+<% if (page.type === 'categories') { %>
+<section class="page-wrap">
+  <div class="page-head">
+    <h1 class="page-title"><%= page.title || '分类' %></h1>
+    <p class="page-desc">按主题浏览全部文章</p>
+  </div>
+  <div class="cat-grid">
+    <% site.categories.sort('name').each(function(c){ %>
+    <a class="cat-card" href="<%= url_for(c.path) %>">
+      <span class="cat-name"><%= c.name %></span>
+      <span class="cat-count"><%= c.length %> 篇</span>
+    </a>
+    <% }); %>
+  </div>
+</section>
+
+<% } else if (page.type === 'tags') { %>
+<section class="page-wrap">
+  <div class="page-head">
+    <h1 class="page-title"><%= page.title || '标签' %></h1>
+    <p class="page-desc">全部标签</p>
+  </div>
+  <div class="tag-cloud">
+    <% site.tags.sort('name').each(function(t){ %>
+    <a class="tag-pill" href="<%= url_for(t.path) %>"><span class="hash">#</span><%= t.name %><span class="cnt"><%= t.length %></span></a>
+    <% }); %>
+  </div>
+  <% if (!site.tags.length) { %><p class="muted">还没有标签。</p><% } %>
+</section>
+
+<% } else if (page.type === 'archive' || page.type === 'archives') { %>
+<section class="page-wrap">
+  <div class="page-head"><h1 class="page-title"><%= page.title || '归档' %></h1></div>
+  <% var postsAll = site.posts; var lastYear = null; %>
+  <div class="archive-list">
+    <% postsAll.each(function(post){ var y = post.date.format('YYYY'); if (y !== lastYear) { lastYear = y; %>
+      <div class="archive-year"><span><%= y %></span><i></i></div>
+    <% } %>
+      <a class="archive-item" href="<%= url_for(post.path) %>">
+        <time><%= post.date.format('MM-DD') %></time>
+        <span class="ai-title"><%= post.title %></span>
+      </a>
+    <% }); %>
+  </div>
+  <% if (!postsAll.length) { %><p class="muted">还没有文章。</p><% } %>
+</section>
+
+<% } else { %>
+<section class="page-wrap page-wrap--narrow">
+  <div class="page-head">
+    <h1 class="page-title"><%= page.title %></h1>
+    <% if (page.date) { %><p class="page-desc"><%= page.date.format('YYYY-MM-DD') %></p><% } %>
+  </div>
+  <div class="page-content prose"><%- page.content %></div>
+</section>
+<% } %>

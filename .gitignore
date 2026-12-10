@@ -1,0 +1,20 @@
+# ---- 依赖与构建产物 ----
+node_modules/
+public/
+db.json
+.deploy_git/
+*.log
+
+# ---- 系统垃圾 ----
+.DS_Store
+Thumbs.db
+
+# ---- 本地大文件素材（不纳入版本库） ----
+# live2d 模型库：只有 source/live2d_models/poi 会被发布，根目录这份是本地备用库
+/live2d_models/
+# 42 首本地音乐（约 490 MB）。不进 git；需要时从部署仓库
+# https://github.com/LeoJie0810/LeoJie0810.github.io 的 /music/ 取回
+source/music/
+
+# ---- 归档区：不属于站点的一次性文件 ----
+_archive/

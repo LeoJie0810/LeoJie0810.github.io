@@ -1,0 +1,30 @@
+<% if (theme.music && theme.music.enable) { %>
+<script src="<%= url_for('/js/APlayer.min.js') %>"></script>
+<script src="<%= url_for('/js/music-data.js') %>?v=20261206-10"></script>
+<% } %>
+<script>
+  window.AURORA = {
+    music: <%= (theme.music && theme.music.enable) ? 'true' : 'false' %>,
+    musicTheme: '<%= (theme.music && theme.music.theme) || "#e8a45c" %>',
+    volume: <%= (theme.music && theme.music.volume) || 0.6 %>
+  };
+</script>
+<script src="<%= url_for('/js/main.js') %>?v=20261206-11"></script>
+<script src="<%= url_for('/js/spa.js') %>?v=20261206-1"></script>
+<script src="<%= url_for('/js/avatar.js') %>"></script>
+<script src="<%= url_for('/js/auth.js') %>"></script>
+<% if (theme.live2d && theme.live2d.enable) { %>
+<script src="<%= url_for('/js/L2Dwidget.min.js') %>"></script>
+<script>
+  if (window.L2Dwidget){
+    window.addEventListener('load', function(){
+      L2Dwidget.init({
+        model: { jsonPath: '<%= url_for(theme.live2d.model) %>' },
+        display: { position: 'right', width: <%= theme.live2d.width %>, height: <%= theme.live2d.height %>, hOffset: 0, vOffset: -80 },
+        mobile: { show: false, scale: 0.5 },
+        react: { enable: true, opacity: 0.92 }
+      });
+    });
+  }
+</script>
+<% } %>

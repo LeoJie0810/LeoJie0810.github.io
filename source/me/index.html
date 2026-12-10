@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的主页 · Leo's Blog</title>
+<link rel="stylesheet" href="/css/auth.css">
+<style>
+  :root{
+    --pg-bg:#f5f7fb; --pg-card:#ffffff; --pg-ink:#1b2130; --pg-sub:#6b7488;
+    --pg-line:#e4e8f0; --pg-soft:#f2f4f9; --pg-accent:#4c6ef5; --pg-accent2:#7a5af8;
+    --pg-ok:#1f9d66; --pg-err:#d94848;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --pg-bg:#0e1117; --pg-card:#161a23; --pg-ink:#e8ecf5; --pg-sub:#9aa4b8;
+      --pg-line:#252b38; --pg-soft:#1d222d; --pg-accent:#6d8bff; --pg-accent2:#9a7bff;
+      --pg-ok:#3ecf8e; --pg-err:#ff6b6b;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;background:var(--pg-bg);color:var(--pg-ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    display:flex;flex-direction:column;align-items:center;padding:28px 16px 64px;
+  }
+  .pg-top{width:100%;max-width:720px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13.5px}
+  .pg-top a{color:var(--pg-sub);text-decoration:none}
+  .pg-top a:hover{color:var(--pg-accent)}
+  .pg-brand{font-weight:700;letter-spacing:.08em;font-size:12px;color:var(--pg-sub)}
+  .pg-card{
+    width:100%;max-width:720px;background:var(--pg-card);border:1px solid var(--pg-line);
+    border-radius:18px;padding:26px 26px 22px;box-shadow:0 10px 30px rgba(20,30,60,.06);
+  }
+  .pg-head{display:flex;align-items:center;gap:16px}
+  .pg-ava{
+    width:86px;height:86px;border-radius:50%;object-fit:cover;flex:0 0 auto;
+    background:var(--pg-soft);border:1px solid var(--pg-line);
+  }
+  .pg-ava-fallback{
+    width:86px;height:86px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--pg-accent),var(--pg-accent2));color:#fff;font-size:30px;font-weight:700;
+  }
+  .pg-name{font-size:22px;font-weight:700;line-height:1.25;margin:0 0 4px}
+  .pg-user{font-size:13.5px;color:var(--pg-sub);margin:0}
+  .pg-bio{margin:18px 0 0;font-size:14.5px;line-height:1.75;color:var(--pg-ink);white-space:pre-wrap;word-break:break-word}
+  .pg-bio.empty{color:var(--pg-sub);font-style:italic}
+  .pg-meta{margin-top:16px;padding-top:14px;border-top:1px solid var(--pg-line);display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--pg-sub)}
+  .pg-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .pg-btn{
+    padding:9px 16px;border-radius:11px;border:1px solid var(--pg-line);background:var(--pg-card);
+    color:var(--pg-ink);font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;
+  }
+  .pg-btn:hover{border-color:var(--pg-accent);color:var(--pg-accent)}
+  .pg-btn.primary{border-color:transparent;background:linear-gradient(135deg,var(--pg-accent),var(--pg-accent2));color:#fff}
+  .pg-btn.primary:hover{opacity:.92;color:#fff}
+  .pg-btn:disabled{opacity:.55;cursor:not-allowed}
+  .pg-form{margin-top:6px}
+  .pg-field{margin-bottom:14px}
+  .pg-field label{display:block;font-size:12.5px;color:var(--pg-sub);margin-bottom:6px}
+  .pg-input,.pg-textarea{
+    width:100%;padding:11px 13px;border:1px solid var(--pg-line);border-radius:12px;
+    background:var(--pg-soft);color:var(--pg-ink);font-size:14.5px;font-family:inherit;outline:none;
+  }
+  .pg-input:focus,.pg-textarea:focus{border-color:var(--pg-accent);background:var(--pg-card)}
+  .pg-textarea{min-height:92px;resize:vertical;line-height:1.7}
+  .pg-avatar-row{display:flex;align-items:center;gap:14px}
+  .pg-avatar-row .pg-ava,.pg-avatar-row .pg-ava-fallback{width:66px;height:66px;font-size:24px}
+  .pg-file{font-size:12.5px;color:var(--pg-sub)}
+  .pg-msg{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--pg-err)}
+  .pg-msg.ok{color:var(--pg-ok)}
+  .pg-hint{font-size:12px;color:var(--pg-sub);margin-top:6px;line-height:1.6}
+  .pg-center{text-align:center;padding:26px 6px}
+  .pg-center p{color:var(--pg-sub);font-size:14px;line-height:1.8;margin:0 0 16px}
+  .pg-skel{height:86px;border-radius:16px;background:linear-gradient(90deg,var(--pg-soft),var(--pg-line),var(--pg-soft));background-size:200% 100%;animation:sk 1.2s infinite}
+  @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  @media (max-width:520px){
+    .pg-card{padding:20px 18px 18px;border-radius:16px}
+    .pg-head{gap:12px}
+    .pg-ava,.pg-ava-fallback{width:68px;height:68px;font-size:24px}
+    .pg-name{font-size:19px}
+    .pg-top{font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+  <div class="pg-top">
+    <a href="/">← 返回博客</a>
+    <span class="pg-brand">LEO'S BLOG</span>
+  </div>
+
+  <div class="pg-card" id="pgCard">
+    <div id="pgBody"><div class="pg-skel"></div></div>
+  </div>
+
+  <script src="/js/avatar.js"></script>
+<script src="/js/supabase.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var SB_URL = "https://cegvxzdfzgdybrcxdvcp.supabase.co";
+  var SB_KEY = "sb_publishable_zjmcaxE9kvZcGJNPg3aQFA_NVryt9TB";
+  var sb = window.supabase.createClient(SB_URL, SB_KEY);
+  var qs = new URLSearchParams(location.search || "");
+  var uParam = (qs.get("u") || "").trim();
+  var body = document.getElementById("pgBody");
+
+  var me = null, prof = null, isOwner = false, canEdit = false;
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function initial(name){ return (name || "?").trim().charAt(0).toUpperCase() || "?"; }
+  function fmtDate(s){
+    if (!s) return "";
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return "";
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function avatarHtml(url, name, cls){
+    var c = cls || "pg-ava";
+    if (!url && window.LeoAvatar) url = window.LeoAvatar.url(name);
+    if (url) return '<img class="' + c + '" src="' + esc(url) + '" alt="' + esc(name) + '的头像">';
+    return '<div class="pg-ava-fallback">' + esc(initial(name)) + '</div>';
+  }
+  function notice(t, ok){
+    var m = document.getElementById("pgMsg");
+    if (!m) return;
+    m.textContent = t || "";
+    m.className = "pg-msg" + (ok ? " ok" : "");
+  }
+
+  function renderLogin(){
+    body.innerHTML =
+      '<div class="pg-center">' +
+        '<p>登录后才能查看并编辑自己的主页。<br>还没有账号？在右上角「登录」里注册，填个用户名就有自己的主页了。</p>' +
+        '<a class="pg-btn primary" href="/" id="pgGoLogin">去登录</a>' +
+      '</div>';
+  }
+
+  function renderNotFound(){
+    body.innerHTML =
+      '<div class="pg-center">' +
+        '<p>没找到这个用户的资料。<br>可能是用户名写错了，或者对方还没完成注册验证。</p>' +
+        '<a class="pg-btn" href="/">回博客首页</a>' +
+      '</div>';
+  }
+
+  function renderView(){
+    var name = prof.nickname || prof.username || "未命名";
+    var bio = prof.bio || "";
+    body.innerHTML =
+      '<div class="pg-head">' +
+        avatarHtml(prof.avatar_url, name) +
+        '<div><h1 class="pg-name">' + esc(name) + '</h1><p class="pg-user">@' + esc(prof.username || "") + '</p></div>' +
+      '</div>' +
+      (bio ? '<p class="pg-bio">' + esc(bio) + '</p>' : '<p class="pg-bio empty">还没有写签名</p>') +
+      '<div class="pg-meta">' +
+        (prof.created_at ? '<span>加入于 ' + fmtDate(prof.created_at) + '</span>' : '') +
+        '<span>用户名唯一，全站通用</span>' +
+      '</div>' +
+      (isOwner ? '<div class="pg-actions"><button class="pg-btn primary" id="pgEditBtn">编辑资料</button></div>' : '');
+    var b = document.getElementById("pgEditBtn");
+    if (b) b.addEventListener("click", renderEdit);
+  }
+
+  function renderEdit(){
+    var name = prof.nickname || prof.username || "";
+    body.innerHTML =
+      '<div class="pg-form">' +
+        '<div class="pg-field">' +
+          '<label>头像（jpg / png / webp，≤ 2MB）</label>' +
+          '<div class="pg-avatar-row" id="pgAvaRow">' + avatarHtml(prof.avatar_url, name) +
+            '<div><input type="file" id="pgFile" class="pg-file" accept="image/jpeg,image/png,image/webp"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pg-field"><label>昵称（最多 20 字）</label>' +
+          '<input class="pg-input" id="pgNick" maxlength="20" value="' + esc(prof.nickname || "") + '" placeholder="别人看到的名字"></div>' +
+        '<div class="pg-field"><label>用户名（3-20 位字母、数字、下划线，全站唯一）</label>' +
+          '<input class="pg-input" id="pgUname" maxlength="20" value="' + esc(prof.username || "") + '" placeholder="username"></div>' +
+        '<div class="pg-hint">用户名是唯一标识，全站只能用一次；它也是你这个主页的地址 /me/?u=用户名，改了以后旧链接会失效。</div>' +
+        '<div class="pg-field"><label>个性签名（最多 80 字）</label>' +
+          '<textarea class="pg-textarea" id="pgBio" maxlength="80" placeholder="一句话介绍自己">' + esc(prof.bio || "") + '</textarea></div>' +
+        '<div class="pg-hint">用户名是唯一标识，全站只能用一次。</div>' +
+        '<div class="pg-actions"><button class="pg-btn" id="pgCancel">取消</button><button class="pg-btn primary" id="pgSave">保存</button></div>' +
+        '<div class="pg-msg" id="pgMsg"></div>' +
+      '</div>';
+
+    var picked = null;
+    function pickHandler(){
+      var fileEl = document.getElementById("pgFile");
+      var f = fileEl.files && fileEl.files[0];
+      if (!f) return;
+      if (f.size > 2 * 1024 * 1024){ notice("图片不能超过 2MB"); fileEl.value = ""; picked = null; return; }
+      if (!/^image\/(jpeg|png|webp)$/.test(f.type)){ notice("只支持 jpg / png / webp"); fileEl.value = ""; picked = null; return; }
+      picked = f;
+      var url = URL.createObjectURL(f);
+      var row = document.getElementById("pgAvaRow");
+      row.innerHTML = '<img class="pg-ava" src="' + url + '" alt="预览"><div><input type="file" id="pgFile" class="pg-file" accept="image/jpeg,image/png,image/webp"></div>';
+      document.getElementById("pgFile").addEventListener("change", pickHandler);
+      notice("已选择新头像，点保存后生效", true);
+    }
+    document.getElementById("pgFile").addEventListener("change", pickHandler);
+
+    document.getElementById("pgCancel").addEventListener("click", function(){ notice(""); renderView(); });
+
+    document.getElementById("pgSave").addEventListener("click", function(){
+      var nick = (document.getElementById("pgNick").value || "").trim();
+      var bio = (document.getElementById("pgBio").value || "").trim();
+      var uname = (document.getElementById("pgUname").value || "").trim();
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(uname)){ notice("用户名要 3-20 位，只能用字母、数字、下划线"); return; }
+      if (nick.length > 20){ notice("昵称最多 20 个字"); return; }
+      if (bio.length > 80){ notice("签名最多 80 个字"); return; }
+      var btn = document.getElementById("pgSave");
+      btn.disabled = true;
+      notice("正在保存…", true);
+
+      var chain = Promise.resolve("");
+      if (picked){
+        var ext = picked.type === "image/png" ? "png" : (picked.type === "image/webp" ? "webp" : "jpg");
+        var path = me.id + "/avatar." + ext;
+        chain = sb.storage.from("avatars").upload(path, picked, { upsert: true, cacheControl: "3600", contentType: picked.type })
+          .then(function(res){
+            if (res && res.error) throw res.error;
+            var pub = sb.storage.from("avatars").getPublicUrl(path);
+            return (pub && pub.data && pub.data.publicUrl ? pub.data.publicUrl : "") + "?v=" + Date.now();
+          });
+      }
+
+      chain.then(function(url){
+        var patch = { username: uname, nickname: nick || uname, bio: bio };
+        if (url) patch.avatar_url = url;
+        return sb.from("profiles").update(patch).eq("id", me.id).select("username,nickname,bio,avatar_url,created_at").maybeSingle();
+      }).then(function(res){
+        btn.disabled = false;
+        if (res && res.error){
+          var em = res.error.message || "";
+          if (res.error.code === "23505" || /duplicate key|unique/i.test(em)) notice("用户名「" + uname + "」已被占用，换一个");
+          else notice("保存失败：" + (em || "请重试"));
+          return;
+        }
+        if (res && res.data) prof = res.data;
+        uParam = prof.username;
+        try { history.replaceState({}, "", "/me/?u=" + encodeURIComponent(prof.username)); } catch(e){}
+        if (sb.auth.updateUser) sb.auth.updateUser({ data: { username: prof.username, nickname: prof.nickname } }).catch(function(){});
+        notice("已保存", true);
+        setTimeout(function(){ notice(""); renderView(); }, 500);
+      }).catch(function(e){
+        btn.disabled = false;
+        notice("保存失败：" + (e && e.message ? e.message : "请重试"));
+      });
+    });
+  }
+
+  function load(){
+    sb.auth.getSession().then(function(r){
+      me = (r && r.data && r.data.session && r.data.session.user) || null;
+      if (!uParam && !me){ renderLogin(); return; }
+      var q = sb.from("profiles").select("id,username,nickname,bio,avatar_url,created_at");
+      q = uParam ? q.eq("username", uParam) : q.eq("id", me.id);
+      return q.maybeSingle().then(function(res){
+        if (res && res.error){ body.innerHTML = '<div class="pg-center"><p>资料读取失败：' + esc(res.error.message) + '</p></div>'; return; }
+        if (!res || !res.data){ renderNotFound(); return; }
+        prof = res.data;
+        isOwner = !!(me && prof.id === me.id);
+        document.title = (prof.nickname || prof.username || "用户") + " · Leo's Blog";
+        renderView();
+      });
+    }).catch(function(e){
+      body.innerHTML = '<div class="pg-center"><p>加载失败：' + esc(e && e.message ? e.message : "请刷新重试") + '</p></div>';
+    });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
