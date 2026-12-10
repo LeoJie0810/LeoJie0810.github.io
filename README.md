@@ -64,19 +64,30 @@ npm run clean      # 清缓存（删 public/ 与 db.json）
 
 ## 体积约定（重要）
 
-GitHub Pages 单站点发布上限 **1 GB**，部署仓库现在已经 **~620 MB**，其中：
+GitHub Pages 单站点发布上限 **1 GB**，部署仓库现在约 **305 MB**，其中：
 
 | 内容 | 体积 |
 |---|---|
-| `source/music`（42 首，约 320 kbps） | 490 MB |
+| `source/music`（42 首，192 kbps，已剥离内嵌封面） | 266 MB |
 | `source/study`（题目图、公式图） | 35 MB |
-| 其余（主题、页面、图片） | < 10 MB |
+| 其余（主题、页面、图片） | < 5 MB |
 
 所以：
 
 - **加图片前先压**，题目截图单张控制在 100 KB 以内；
-- 想加歌要考虑清楚，按现在码率一首约 12 MB，最多再加 30 首；
+- 音乐按 192 kbps 算，一首约 6–8 MB，还能再加 80 首以上；
 - `live2d_models/` 只留 `poi` 一套发布，其余 60 套留在本地库里备选。
+
+### 音乐维护
+
+`source/music/*.mp3` 是 192 kbps 单声道封面已剥离线，播放器封面走 `source/music/thumbs/*.jpg`（42 张，共 1 MB）。
+加新歌时用同一条命令处理，别把 320 kbps + 内嵌 960×960 PNG 的原文件直接扔进去（一首多占 3 MB）：
+
+```bash
+ffmpeg -i "原文件.mp3" -map 0:a -c:a libmp3lame -b:a 192k -id3v2_version 3 -map_metadata 0 "输出.mp3"
+```
+
+封面另外压一张 300×300 的 jpg 放进 `thumbs/`，然后往 `themes/aurora/source/js/music-data.js` 里加一条。
 
 ## 账号与学习空间
 
