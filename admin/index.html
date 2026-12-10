@@ -571,7 +571,7 @@
         var missingStudy = /study_progress/i.test(em) && /Could not find|does not exist|schema cache/i.test(em);
         $("policyWarn").classList.remove("hide");
         $("policyWarn").textContent = missingStudy
-          ? "通用进度表还没建：在 Supabase 执行 _sql/study-progress.sql 后，模电等新模块会自动出现在这里。"
+          ? "通用进度表还没建：在 Supabase 执行 _sql/study-progress.sql 后，电子线路等新模块会自动出现在这里。"
           : "读取进度时出错：" + em;
       }
     }).catch(function(err){ fail(err && err.message); });
