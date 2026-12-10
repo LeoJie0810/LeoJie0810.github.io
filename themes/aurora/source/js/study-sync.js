@@ -4,7 +4,7 @@
    任何学习页只要引这个脚本，调用：
      StudySync.save("模块id", {
        v: 1,
-       title: "模电复习",
+       title: "电子线路",
        stats: [
          { label: "已掌握", value: 12, total: 60 },
          { label: "正确率", value: 75, unit: "%" }

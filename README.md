@@ -118,8 +118,8 @@ ffmpeg -i "原文件.mp3" -map 0:a -c:a libmp3lame -b:a 192k -id3v2_version 3 -m
 |---|---|---|
 | `maogai.json` | 毛概刷题 286 题 | `/study/maogai_quiz/` |
 | `gailyulun.json` | 概率论知识树 + 精练 | `/study/gailyulun_review/` |
-| `modian.json` | 模电 411 题 | `/study/modian_review/` |
-| `shudian.json` | 数电 57 题 | `/study/shudian_review/` |
+| `modian.json` | 电子线路 411 题 | `/study/modian_review/` |
+| `shudian.json` | 数字电路 57 题 | `/study/shudian_review/` |
 
 改题库 = 在 Supabase Dashboard → Storage → `study-data` 里覆盖同名文件，**不需要重新部署网站**。
 本地原始备份在 `_archive/study-data-originals/`（`data.js` / `drill.js` 外面包了 `window.X = {...}`，上传前要剥成纯 JSON）。
