@@ -3,6 +3,9 @@
    变量名统一用 --la-*，同时兼容主题页与 /quiz/ 页
    ============================================ */
 
+/* 学习空间等页面不加载 main.css，这里再兜一次：hidden 必须能压住 display */
+[hidden]{display:none!important}
+
 .auth-btn{
   display:flex;align-items:center;gap:7px;
   height:36px;padding:0 13px;
@@ -28,6 +31,8 @@ body:not(.is-home) .nav .auth-btn.on{background:rgba(255,255,255,.12);border-col
 @media (max-width:720px){
   .auth-btn{padding:0;width:36px;justify-content:center}
   .auth-btn .auth-name{display:none}
+  /* 手机端按钮只剩图标，名字都没了，角标也没有意义，留着还会把按钮撑变形 */
+  .auth-btn .lbadge-nav{display:none}
 }
 
 /* 弹窗 */

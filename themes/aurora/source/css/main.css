@@ -718,6 +718,9 @@ body:not(.is-home) .footer{
 /* hidden 属性必须能压住组件自己的 display（.lbadge/.cmt-login 这类用了 flex 的） */
 [hidden]{display:none!important}
 
+/* 管理员入口（仅管理员可见）：盾牌+对勾，跟其它图标按钮同款 */
+.admin-entry{text-decoration:none}
+
 /* ---------- 管理员角标 ---------- */
 .lbadge{
   display:inline-flex;align-items:center;justify-content:center;

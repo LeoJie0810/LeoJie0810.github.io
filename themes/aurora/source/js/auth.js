@@ -260,6 +260,12 @@
         badge.hidden = true;
       }
     }
+    /* 管理员专属：导航栏的一键入口 */
+    var entry = document.getElementById("adminEntry");
+    if (entry){
+      entry.hidden = true;
+      if (currentUser) isAdminUser().then(function(ok){ if (entry) entry.hidden = !ok; });
+    }
   }
 
   /* ---------- 弹窗 ---------- */
@@ -288,7 +294,7 @@
             '<div class="la-usertxt"><span class="la-namerow"><b id="laNick2">—</b><span class="lbadge" id="laBadge" hidden>管理员</span></span><span class="la-uname" id="laUser2">@—</span></div>' +
           '</div>' +
           '<div class="la-info"><b id="laMail">—</b><span id="laStatus">已登录</span></div>' +
-          '<div class="la-actions"><a class="la-btn" id="laMe" href="/me/">我的主页</a><button class="la-btn" id="laLogout">退出登录</button></div>' +
+          '<div class="la-actions"><a class="la-btn" id="laMe" href="/me/">我的主页</a><a class="la-btn" id="laAdmin" href="/admin/" hidden>管理后台</a><button class="la-btn" id="laLogout">退出登录</button></div>' +
           '<div class="la-actions"><button class="la-btn" id="laClose2">关闭</button></div>' +
         '</div>' +
         '<div id="laVerify" hidden>' +
@@ -470,6 +476,11 @@
     if (bd){
       bd.hidden = true;
       isAdminUser().then(function(ok){ if (bd) bd.hidden = !ok; });
+    }
+    var ad = document.getElementById("laAdmin");
+    if (ad){
+      ad.hidden = true;
+      isAdminUser().then(function(ok){ if (ad) ad.hidden = !ok; });
     }
     var ava = document.getElementById("laAva");
     var au = avatarUrl();
