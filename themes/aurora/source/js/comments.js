@@ -32,7 +32,7 @@
   var elSubmit  = document.getElementById('cmtSubmit');
   var elList    = document.getElementById('cmtList');
 
-  var sb = null, me = null, busy = false;
+  var sb = null, me = null, busy = false, isAdmin = false;
 
   /* 页面被 PJAX 换掉之后，旧实例的回调直接失效 */
   function alive() { return !!(document.body && document.body.contains(root)); }
@@ -130,11 +130,12 @@
       meta.appendChild(name);
       meta.appendChild(time);
 
-      if (me && r.user_id === me.id) {
+      if (isAdmin || (me && r.user_id === me.id)) {
         var del = document.createElement('button');
         del.className = 'cmt-del';
         del.type = 'button';
         del.textContent = '删除';
+        if (isAdmin && (!me || r.user_id !== me.id)) del.title = '管理员删除';
         del.addEventListener('click', function () { removeComment(r.id, del); });
         meta.appendChild(del);
       }
@@ -213,15 +214,36 @@
     if (!sb) return;
     if (!window.confirm('删除这条评论？')) return;
     btn.disabled = true;
-    sb.from('comments').delete().eq('id', id)
+    /* 带上 select() 才能知道到底删掉没有：RLS 拒绝时不会报错，只会返回 0 行 */
+    sb.from('comments').delete().eq('id', id).select('id')
       .then(function (res) {
         if (res && res.error) throw res.error;
+        if (!res || !res.data || !res.data.length) throw new Error('RLS_DELETE_BLOCKED');
+        tip('');
         load();
       })
-      .catch(function (e) { btn.disabled = false; tip('删除失败：' + errText(e), 'err'); });
+      .catch(function (e) {
+        btn.disabled = false;
+        var m = (e && e.message) || '';
+        tip('删除失败：' + (m === 'RLS_DELETE_BLOCKED' ? '没有权限删除这条评论' : errText(e)), 'err');
+      });
   }
 
   /* ---------- 登录态 ---------- */
+  function checkAdmin() {
+    isAdmin = false;
+    if (!sb || !me) return;
+    try {
+      sb.rpc('is_admin').then(function (res) {
+        var next = !!(res && !res.error && res.data === true);
+        if (next !== isAdmin) {
+          isAdmin = next;
+          if (alive()) load();
+        }
+      }).catch(function () { isAdmin = false; });
+    } catch (e) { isAdmin = false; }
+  }
+
   function updateMe(p) {
     var name = (p && (p.nickname || p.username)) ||
       (me && me.user_metadata && (me.user_metadata.nickname || me.user_metadata.username)) ||
@@ -243,8 +265,10 @@
       if (elEditor) elEditor.hidden = false;
       if (elHint) elHint.textContent = '';
       updateMe(window.LeoAuth && LeoAuth.profile ? LeoAuth.profile() : null);
+      checkAdmin();
       load();                       /* 让「删除」按钮出现 */
     } else {
+      isAdmin = false;
       if (elEditor) elEditor.hidden = true;
       if (elLogin) elLogin.hidden = false;
       if (elHint) elHint.textContent = '登录后才能发表评论';
