@@ -112,7 +112,22 @@
   .tn{flex:none;width:26px;font-size:11px;color:var(--accent2);font-weight:700;font-variant-numeric:tabular-nums;padding-top:3px}
   .tmain{min-width:0;flex:1}
   .tmain .en{font-size:15.5px;line-height:1.85;margin:0 0 4px}
-  .tmain .zh{margin:4px 0 0}
+  .tmain .zh{margin:10px 0 0}
+  [hidden]{display:none!important}
+
+  /* 逐句操作按钮 */
+  .tacts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+  .mini{border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:8px;
+    padding:3px 10px;font-size:12px;line-height:1.55}
+  .mini:hover{color:var(--ink);border-color:var(--accent)}
+  .mini.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
+    background:color-mix(in srgb,var(--accent) 8%,transparent)}
+  .mini.mem.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:var(--okbg)}
+  .tprog{font-size:12.5px;color:var(--sub)}
+  .tprog b{color:var(--ok);font-weight:700}
+  .ucnt{font-size:11px;color:var(--sub);flex:none;margin-left:auto;font-variant-numeric:tabular-nums}
+  .titem.rem .tn{color:var(--ok)}
+  .titem.rem .en{color:var(--sub)}
 
   @media (max-width:900px){
     main{padding:0 14px 60px}
@@ -163,10 +178,18 @@
   var DATA = null;
   var tab = 'cloze';
   var cur = { cloze: 'u1', trans: 'u1' };
-  var showZh = { cloze: true, trans: true };
+  var showZh = { cloze: true };
+  var openZh = {};            /* 逐句译文开关：key = unitId:index，默认关闭 */
   var done = {};
   var STORE = 'gaojiyuedu_done_v1';
-  try { var rawDone = JSON.parse(localStorage.getItem(STORE) || '{}'); if (rawDone && typeof rawDone === 'object') done = rawDone; } catch (e) {}
+  try {
+    var rawDone = JSON.parse(localStorage.getItem(STORE) || '{}');
+    if (rawDone && typeof rawDone === 'object') {
+      /* 旧版「翻译」是按单元标记的 t: 开头的键，已作废 */
+      Object.keys(rawDone).forEach(function(k){ if (k.indexOf('t:') === 0) delete rawDone[k]; });
+      done = rawDone;
+    }
+  } catch (e) {}
 
   var $ = function(id){ return document.getElementById(id); };
   var content = $('content');
@@ -178,8 +201,13 @@
     });
   }
   function units(kind){ return DATA && DATA[kind] ? DATA[kind] : []; }
-  function doneKey(kind, id){ return (kind === 'cloze' ? 'c:' : 't:') + id; }
-  function isDone(kind, id){ return !!done[doneKey(kind, id)]; }
+  /* Cloze：按单元记已掌握；翻译：按句子记已记住（key = s:unitId:index） */
+  function isDone(id){ return !!done['c:' + id]; }
+  function sentKey(unitId, idx){ return 's:' + unitId + ':' + idx; }
+  function sentDone(unitId, idx){ return !!done[sentKey(unitId, idx)]; }
+  function unitSentDone(u){ var n = 0; u.items.forEach(function(_, i){ if (sentDone(u.id, i)) n++; }); return n; }
+  function allSentDone(){ var n = 0; units('trans').forEach(function(u){ u.items.forEach(function(_, i){ if (sentDone(u.id, i)) n++; }); }); return n; }
+  function transTotal(){ return units('trans').reduce(function(a, u){ return a + u.items.length; }, 0); }
   function curUnit(){
     return units(tab).filter(function(u){ return u.id === cur[tab]; })[0] || null;
   }
@@ -191,19 +219,19 @@
   function pushProgress(){
     if (!window.StudySync || !DATA) return;
     var c = units('cloze'), t = units('trans');
-    var cN = c.filter(function(u){ return isDone('cloze', u.id); }).length;
-    var tN = t.filter(function(u){ return isDone('trans', u.id); }).length;
+    var cN = c.filter(function(u){ return isDone(u.id); }).length;
+    var tN = allSentDone();
     var detail = c.map(function(u){
-      return { label: 'Cloze U' + u.unit + ' ' + u.title, text: isDone('cloze', u.id) ? '已掌握' : '未完成' };
+      return { label: 'Cloze U' + u.unit + ' ' + u.title, text: isDone(u.id) ? '已掌握' : '未完成' };
     }).concat(t.map(function(u){
-      return { label: '翻译 U' + u.unit + ' ' + u.title, text: isDone('trans', u.id) ? '已掌握' : '未完成' };
+      return { label: '翻译 U' + u.unit + ' ' + u.title, text: '已记住 ' + unitSentDone(u) + '/' + u.items.length };
     }));
     window.StudySync.save('gaojiyuedu', {
       v: 1,
       title: '高级阅读',
       stats: [
         { label: 'Cloze 已掌握', value: cN, total: c.length },
-        { label: '翻译 已掌握', value: tN, total: t.length }
+        { label: '翻译已记住', value: tN, total: transTotal() }
       ],
       detail: detail,
       raw: { done: done },
@@ -215,7 +243,10 @@
     window.StudySync.load('gaojiyuedu').then(function(d){
       if (!d || !d.raw || !d.raw.done) return;
       var src = d.raw.done, changed = false;
-      Object.keys(src).forEach(function(k){ if (src[k] && !done[k]) { done[k] = true; changed = true; } });
+      Object.keys(src).forEach(function(k){
+        if (k.indexOf('t:') === 0) return;   /* 旧版按单元标记的翻译键，忽略 */
+        if (src[k] && !done[k]) { done[k] = true; changed = true; }
+      });
       if (changed){ try{ localStorage.setItem(STORE, JSON.stringify(done)); }catch(e){} render(); }
     }).catch(function(){});
   }
@@ -223,23 +254,33 @@
   function renderNav(){
     var list = units(tab);
     if (!list.length){ unitnav.innerHTML = ''; return; }
-    var dn = list.filter(function(u){ return isDone(tab, u.id); }).length;
-    var h = '<div class="navhead"><span>' + (tab === 'cloze' ? 'Cloze 单元' : '翻译单元') + '</span>' +
-            '<span class="navstat">已掌握 ' + dn + ' / ' + list.length + '</span></div>';
-    list.forEach(function(u){
-      h += '<button type="button" class="ubtn' + (cur[tab] === u.id ? ' on' : '') + (isDone(tab, u.id) ? ' done' : '') + '" data-id="' + esc(u.id) + '">' +
-           '<span class="un">U' + u.unit + '</span>' +
-           '<span class="ut">' + esc(u.title) + '</span>' +
-           '<span class="udot"></span></button>';
-    });
+    var h;
+    if (tab === 'cloze'){
+      var dn = list.filter(function(u){ return isDone(u.id); }).length;
+      h = '<div class="navhead"><span>Cloze 单元</span><span class="navstat">已掌握 ' + dn + ' / ' + list.length + '</span></div>';
+      list.forEach(function(u){
+        h += '<button type="button" class="ubtn' + (cur.cloze === u.id ? ' on' : '') + (isDone(u.id) ? ' done' : '') + '" data-id="' + esc(u.id) + '">' +
+             '<span class="un">U' + u.unit + '</span>' +
+             '<span class="ut">' + esc(u.title) + '</span>' +
+             '<span class="udot"></span></button>';
+      });
+    } else {
+      h = '<div class="navhead"><span>翻译单元</span><span class="navstat">已记住 ' + allSentDone() + ' / ' + transTotal() + '</span></div>';
+      list.forEach(function(u){
+        h += '<button type="button" class="ubtn' + (cur.trans === u.id ? ' on' : '') + '" data-id="' + esc(u.id) + '">' +
+             '<span class="un">U' + u.unit + '</span>' +
+             '<span class="ut">' + esc(u.title) + '</span>' +
+             '<span class="ucnt">' + unitSentDone(u) + '/' + u.items.length + '</span></button>';
+      });
+    }
     unitnav.innerHTML = h;
   }
 
-  function unitActions(kind, u){
+  function clozeActions(u){
     return '<div class="uact">' +
-      '<button type="button" class="ghostbtn" data-act="zh">中文对照：' + (showZh[kind] ? '开' : '关') + '</button>' +
-      '<button type="button" class="ghostbtn' + (isDone(kind, u.id) ? ' isdone' : '') + '" data-act="done">' +
-      (isDone(kind, u.id) ? '✓ 已掌握' : '标记已掌握') + '</button>' +
+      '<button type="button" class="ghostbtn" data-act="zh">中文对照：' + (showZh.cloze ? '开' : '关') + '</button>' +
+      '<button type="button" class="ghostbtn' + (isDone(u.id) ? ' isdone' : '') + '" data-act="done">' +
+      (isDone(u.id) ? '✓ 已掌握' : '标记已掌握') + '</button>' +
       '</div>';
   }
 
@@ -248,7 +289,7 @@
     if (!u){ content.innerHTML = '<p class="empty">这个单元还没有内容。</p>'; return; }
     var h = '<header class="uhead"><div>' +
       '<div class="eyebrow">Cloze 完形 · Unit ' + u.unit + '</div>' +
-      '<h2>' + esc(u.title) + '</h2></div>' + unitActions('cloze', u) + '</header>' +
+      '<h2>' + esc(u.title) + '</h2></div>' + clozeActions(u) + '</header>' +
       '<p class="instr">' + esc(u.instruction) + '</p>' +
       '<p class="legend">文中 <span class="bl" data-n="1">橙色标记</span> 是填入的答案，上标小数字是原来的空号；中文译文里 <span class="zb" data-n="1">同色标记</span> 是与之对应的译文，编号相同。</p>' +
       '<div class="passage' + (showZh.cloze ? '' : ' no-zh') + '">';
@@ -266,14 +307,24 @@
   function renderTrans(){
     var u = curUnit();
     if (!u){ content.innerHTML = '<p class="empty">还没有内容。</p>'; return; }
+    var dn = unitSentDone(u);
     var h = '<header class="uhead"><div>' +
       '<div class="eyebrow">翻译对照 · Unit ' + u.unit + '</div>' +
-      '<h2>' + esc(u.title) + '</h2></div>' + unitActions('trans', u) + '</header>' +
-      '<div class="tlist' + (showZh.trans ? '' : ' no-zh') + '">';
+      '<h2>' + esc(u.title) + '</h2></div>' +
+      '<div class="uact"><span class="tprog">已记住 <b>' + dn + '</b> / ' + u.items.length + '</span></div></header>' +
+      '<p class="instr">每句下方有「显示译文」「记住了」两个按钮：译文可逐句单独显示或关闭；记住后编号变绿、英文变淡。</p>' +
+      '<div class="tlist">';
     u.items.forEach(function(it, i){
-      h += '<div class="titem"><span class="tn">' + (i + 1) + '</span><div class="tmain">' +
+      var open = !!openZh[u.id + ':' + i];
+      var rem = sentDone(u.id, i);
+      h += '<div class="titem' + (rem ? ' rem' : '') + '" data-idx="' + i + '">' +
+           '<span class="tn">' + (i + 1) + '</span><div class="tmain">' +
            '<p class="en">' + esc(it.en) + '</p>' +
-           '<p class="zh">' + esc(it.zh) + '</p>' +
+           '<div class="tacts">' +
+             '<button type="button" class="mini zhtog' + (open ? ' on' : '') + '" data-act="tzh">' + (open ? '隐藏译文' : '显示译文') + '</button>' +
+             '<button type="button" class="mini mem' + (rem ? ' on' : '') + '" data-act="tmem">' + (rem ? '✓ 已记住' : '记住了') + '</button>' +
+           '</div>' +
+           '<p class="zh"' + (open ? '' : ' hidden') + '>' + esc(it.zh) + '</p>' +
            '</div></div>';
     });
     h += '</div>';
@@ -306,11 +357,26 @@
     var act = b.getAttribute('data-act');
     var u = curUnit();
     if (!u) return;
-    if (act === 'zh'){ showZh[tab] = !showZh[tab]; render(); }
-    else if (act === 'done'){
-      var k = doneKey(tab, u.id);
+
+    if (act === 'zh'){ showZh.cloze = !showZh.cloze; render(); return; }
+    if (act === 'done'){
+      var k = 'c:' + u.id;
       if (done[k]) delete done[k]; else done[k] = true;
-      saveDone(); render();
+      saveDone(); render(); return;
+    }
+    if (act === 'tzh' || act === 'tmem'){
+      var item = b.closest ? b.closest('.titem') : null;
+      if (!item) return;
+      var idx = Number(item.getAttribute('data-idx'));
+      if (act === 'tzh'){
+        var key = u.id + ':' + idx;
+        openZh[key] = !openZh[key];
+      } else {
+        var sk = sentKey(u.id, idx);
+        if (done[sk]) delete done[sk]; else done[sk] = true;
+        saveDone();
+      }
+      render();
     }
   });
   $('tabCloze').addEventListener('click', function(){ switchTab('cloze'); });
