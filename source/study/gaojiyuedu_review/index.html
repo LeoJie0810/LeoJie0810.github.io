@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高级阅读 · Cloze 与翻译对照</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer"><script src="/js/study-guard.js?v=2"></script>
+<script src="/js/study-sync.js"></script>
+<style>
+  :root{
+    --bg:#f7f5f1; --bg2:#efebe4; --card:#ffffff; --ink:#1d1f24; --sub:#706f6b;
+    --line:#e6e1d9; --soft:#faf7f2; --accent:#b4552d; --accent2:#d98352;
+    --shadow:0 10px 30px rgba(60,45,30,.06); --ok:#2f6d54; --okbg:#eaf3ee;
+  }
+  html[data-theme="dark"]{
+    --bg:#141210; --bg2:#1c1916; --card:#1f1c18; --ink:#f0ece5; --sub:#a29a8e;
+    --line:#2f2a24; --soft:#221f1b; --accent:#e08a5f; --accent2:#c96f43;
+    --shadow:0 10px 30px rgba(0,0,0,.35); --ok:#8fd0b1; --okbg:#233029;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, var(--bg2), var(--bg));
+    color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75;min-height:100vh;transition:background .25s,color .25s;
+  }
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer}
+
+  .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;
+    padding:14px 26px;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .back{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+    text-decoration:none;font-size:20px;color:var(--ink);opacity:.75;flex:none}
+  .back:hover{opacity:1;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+  .titles{min-width:0}
+  .titles h1{margin:0;font-size:19px;letter-spacing:-.01em;line-height:1.3}
+  .titles p{margin:1px 0 0;font-size:11.5px;color:var(--sub);letter-spacing:.02em}
+  .topright{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+  .themebtn{border:1px solid var(--line);background:var(--card);color:var(--sub);padding:6px 11px;border-radius:9px;font-size:12px}
+  .themebtn:hover{color:var(--ink);border-color:var(--accent)}
+
+  .tabs{display:flex;gap:4px;padding:0 26px;max-width:1180px;margin:14px auto 0;width:100%}
+  .tabs button{border:0;background:transparent;color:var(--sub);padding:9px 14px 11px;font-size:14px;border-bottom:2px solid transparent;font-weight:600}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+  .tabs .count{font-size:11px;color:var(--sub);font-weight:400;margin-left:5px}
+
+  main{max-width:1180px;margin:0 auto;padding:0 26px 70px}
+  .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start;padding-top:18px}
+
+  .unitnav{position:sticky;top:78px;max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}
+  .unitnav::-webkit-scrollbar{width:6px}
+  .unitnav::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+  .navhead{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.08em;color:var(--sub);padding:4px 4px 8px}
+  .navstat{letter-spacing:0}
+  .ubtn{width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);
+    border-radius:11px;padding:9px 11px;margin-bottom:6px;color:var(--ink);font-size:13px;text-align:left;line-height:1.4;box-shadow:var(--shadow)}
+  .ubtn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+  .ubtn .un{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.04em;flex:none;white-space:nowrap}
+  .ubtn .ut{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ubtn .udot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}
+  .ubtn.done .udot{background:var(--ok)}
+  .ubtn.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--card));font-weight:600}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px 34px 40px;box-shadow:var(--shadow);min-height:50vh}
+  .loading,.empty{color:var(--sub);font-size:13.5px;padding:36px 0;text-align:center;margin:0}
+  .err{color:#b23b3b}
+
+  .uhead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .eyebrow{font-size:11px;letter-spacing:.14em;color:var(--accent);font-weight:700;text-transform:uppercase;margin-bottom:5px}
+  .uhead h2{margin:0;font-size:24px;line-height:1.3;letter-spacing:-.01em}
+  .uact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .ghostbtn{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:9px;padding:6px 11px;font-size:12.5px}
+  .ghostbtn:hover{color:var(--ink);border-color:var(--accent)}
+  .ghostbtn.isdone{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line));background:var(--okbg)}
+
+  .instr{color:var(--sub);font-size:12.5px;margin:2px 0 14px;line-height:1.6}
+  .legend{font-size:12px;color:var(--sub);margin:0 0 18px}
+  .legend .bl{font-size:12.5px}
+
+  /* 答案标记：橙色高亮 + 底部描边，上标数字是原空号 */
+  .bl{position:relative;display:inline-block;line-height:1.42;padding:0 4px;margin:0 1px;border-radius:5px;
+    background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-weight:700;
+    border-bottom:2px solid var(--accent2);white-space:nowrap}
+  .bl::before{content:attr(data-n);position:absolute;top:-0.72em;left:-1px;font-size:9px;font-weight:700;
+    color:var(--accent2);line-height:1;opacity:.95}
+
+  .passage .para{margin:0 0 6px}
+  .passage .en{font-size:16.5px;line-height:2.15;margin:0 0 10px;letter-spacing:.002em}
+  .passage .zh,.tmain .zh{font-size:14px;line-height:1.9;color:var(--sub);border-left:3px solid var(--line);padding-left:12px;margin:2px 0 22px}
+  .no-zh .zh{display:none}
+  .note{font-size:12.5px;color:var(--sub);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:14px 0 0;line-height:1.7}
+
+  details.key{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  details.key summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:600}
+  .keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px;margin-top:10px}
+  .kitem{font-size:13px;color:var(--ink);display:flex;gap:7px;align-items:baseline}
+  .kitem b{font-size:10.5px;color:var(--accent2);font-variant-numeric:tabular-nums;min-width:14px;text-align:right}
+
+  /* 翻译对照 */
+  .tlist{margin-top:6px}
+  .titem{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+  .titem:first-child{border-top:0;padding-top:6px}
+  .tn{flex:none;width:26px;font-size:11px;color:var(--accent2);font-weight:700;font-variant-numeric:tabular-nums;padding-top:3px}
+  .tmain{min-width:0;flex:1}
+  .tmain .en{font-size:15.5px;line-height:1.85;margin:0 0 4px}
+  .tmain .zh{margin:4px 0 0}
+
+  @media (max-width:900px){
+    main{padding:0 14px 60px}
+    .tabs{padding:0 14px;margin-top:10px}
+    .layout{grid-template-columns:1fr;gap:12px;padding-top:12px}
+    .unitnav{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;padding:0 0 4px}
+    .navhead{display:none}
+    .ubtn{width:auto;flex:none;margin-bottom:0;padding:7px 11px}
+    .ubtn .ut{display:none}
+    .ubtn .udot{display:none}
+    .card{padding:22px 18px 30px;border-radius:14px}
+    .uhead h2{font-size:20px}
+    .passage .en{font-size:15.5px;line-height:2.1}
+    .topbar{padding:12px 14px}
+    .titles h1{font-size:17px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="/study/" aria-label="返回学习空间">←</a>
+  <div class="titles">
+    <h1>高级阅读</h1>
+    <p>Cloze 7 篇 · 翻译 185 句 · 答案已嵌入原文 · 中英对照</p>
+  </div>
+  <div class="topright">
+    <button class="themebtn" id="themeBtn" type="button">主题：跟随系统</button>
+  </div>
+</div>
+
+<div class="tabs" role="tablist">
+  <button id="tabCloze" class="on" type="button">Cloze 完形<span class="count">7 篇</span></button>
+  <button id="tabTrans" type="button">翻译对照<span class="count">185 句</span></button>
+</div>
+
+<main>
+  <div class="layout">
+    <nav class="unitnav" id="unitnav" aria-label="单元"></nav>
+    <article class="card" id="content"><p class="loading">题库加载中…</p></article>
+  </div>
+</main>
+
+<script src="/js/study-data.js"></script>
+<script>
+(function(){
+  'use strict';
+  var DATA = null;
+  var tab = 'cloze';
+  var cur = { cloze: 'u1', trans: 'u1' };
+  var showZh = { cloze: true, trans: true };
+  var done = {};
+  var STORE = 'gaojiyuedu_done_v1';
+  try { var rawDone = JSON.parse(localStorage.getItem(STORE) || '{}'); if (rawDone && typeof rawDone === 'object') done = rawDone; } catch (e) {}
+
+  var $ = function(id){ return document.getElementById(id); };
+  var content = $('content');
+  var unitnav = $('unitnav');
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function units(kind){ return DATA && DATA[kind] ? DATA[kind] : []; }
+  function doneKey(kind, id){ return (kind === 'cloze' ? 'c:' : 't:') + id; }
+  function isDone(kind, id){ return !!done[doneKey(kind, id)]; }
+  function curUnit(){
+    return units(tab).filter(function(u){ return u.id === cur[tab]; })[0] || null;
+  }
+
+  function saveDone(){
+    try { localStorage.setItem(STORE, JSON.stringify(done)); } catch (e) {}
+    pushProgress();
+  }
+  function pushProgress(){
+    if (!window.StudySync || !DATA) return;
+    var c = units('cloze'), t = units('trans');
+    var cN = c.filter(function(u){ return isDone('cloze', u.id); }).length;
+    var tN = t.filter(function(u){ return isDone('trans', u.id); }).length;
+    var detail = c.map(function(u){
+      return { label: 'Cloze U' + u.unit + ' ' + u.title, text: isDone('cloze', u.id) ? '已掌握' : '未完成' };
+    }).concat(t.map(function(u){
+      return { label: '翻译 U' + u.unit + ' ' + u.title, text: isDone('trans', u.id) ? '已掌握' : '未完成' };
+    }));
+    window.StudySync.save('gaojiyuedu', {
+      v: 1,
+      title: '高级阅读',
+      stats: [
+        { label: 'Cloze 已掌握', value: cN, total: c.length },
+        { label: '翻译 已掌握', value: tN, total: t.length }
+      ],
+      detail: detail,
+      raw: { done: done },
+      ts: Date.now()
+    });
+  }
+  function restoreRemote(){
+    if (!window.StudySync) return;
+    window.StudySync.load('gaojiyuedu').then(function(d){
+      if (!d || !d.raw || !d.raw.done) return;
+      var src = d.raw.done, changed = false;
+      Object.keys(src).forEach(function(k){ if (src[k] && !done[k]) { done[k] = true; changed = true; } });
+      if (changed){ try{ localStorage.setItem(STORE, JSON.stringify(done)); }catch(e){} render(); }
+    }).catch(function(){});
+  }
+
+  function renderNav(){
+    var list = units(tab);
+    if (!list.length){ unitnav.innerHTML = ''; return; }
+    var dn = list.filter(function(u){ return isDone(tab, u.id); }).length;
+    var h = '<div class="navhead"><span>' + (tab === 'cloze' ? 'Cloze 单元' : '翻译单元') + '</span>' +
+            '<span class="navstat">已掌握 ' + dn + ' / ' + list.length + '</span></div>';
+    list.forEach(function(u){
+      h += '<button type="button" class="ubtn' + (cur[tab] === u.id ? ' on' : '') + (isDone(tab, u.id) ? ' done' : '') + '" data-id="' + esc(u.id) + '">' +
+           '<span class="un">U' + u.unit + '</span>' +
+           '<span class="ut">' + esc(u.title) + '</span>' +
+           '<span class="udot"></span></button>';
+    });
+    unitnav.innerHTML = h;
+  }
+
+  function unitActions(kind, u){
+    return '<div class="uact">' +
+      '<button type="button" class="ghostbtn" data-act="zh">中文对照：' + (showZh[kind] ? '开' : '关') + '</button>' +
+      '<button type="button" class="ghostbtn' + (isDone(kind, u.id) ? ' isdone' : '') + '" data-act="done">' +
+      (isDone(kind, u.id) ? '✓ 已掌握' : '标记已掌握') + '</button>' +
+      '</div>';
+  }
+
+  function renderCloze(){
+    var u = curUnit();
+    if (!u){ content.innerHTML = '<p class="empty">这个单元还没有内容。</p>'; return; }
+    var h = '<header class="uhead"><div>' +
+      '<div class="eyebrow">Cloze 完形 · Unit ' + u.unit + '</div>' +
+      '<h2>' + esc(u.title) + '</h2></div>' + unitActions('cloze', u) + '</header>' +
+      '<p class="instr">' + esc(u.instruction) + '</p>' +
+      '<p class="legend">文中 <span class="bl" data-n="n">橙色标记</span> 是填入的答案，上标小数字是原来的空号。</p>' +
+      '<div class="passage' + (showZh.cloze ? '' : ' no-zh') + '">';
+    u.paras.forEach(function(p){
+      h += '<div class="para"><p class="en">' + p.en + '</p><p class="zh">' + esc(p.zh) + '</p></div>';
+    });
+    h += '</div>';
+    if (u.note) h += '<p class="note">' + esc(u.note) + '</p>';
+    h += '<details class="key"><summary>本单元答案速查（1–15）</summary><div class="keygrid">' +
+         u.answers.map(function(a){ return '<span class="kitem"><b>' + a.n + '</b>' + esc(a.answer) + '</span>'; }).join('') +
+         '</div></details>';
+    content.innerHTML = h;
+  }
+
+  function renderTrans(){
+    var u = curUnit();
+    if (!u){ content.innerHTML = '<p class="empty">还没有内容。</p>'; return; }
+    var h = '<header class="uhead"><div>' +
+      '<div class="eyebrow">翻译对照 · Unit ' + u.unit + '</div>' +
+      '<h2>' + esc(u.title) + '</h2></div>' + unitActions('trans', u) + '</header>' +
+      '<div class="tlist' + (showZh.trans ? '' : ' no-zh') + '">';
+    u.items.forEach(function(it, i){
+      h += '<div class="titem"><span class="tn">' + (i + 1) + '</span><div class="tmain">' +
+           '<p class="en">' + esc(it.en) + '</p>' +
+           '<p class="zh">' + esc(it.zh) + '</p>' +
+           '</div></div>';
+    });
+    h += '</div>';
+    content.innerHTML = h;
+  }
+
+  function render(){
+    if (!DATA) return;
+    renderNav();
+    if (tab === 'cloze') renderCloze(); else renderTrans();
+  }
+
+  function switchTab(t){
+    if (tab === t) return;
+    tab = t;
+    $('tabCloze').classList.toggle('on', t === 'cloze');
+    $('tabTrans').classList.toggle('on', t === 'trans');
+    render();
+  }
+
+  unitnav.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ubtn') : null;
+    if (!b) return;
+    cur[tab] = b.getAttribute('data-id');
+    render();
+  });
+  content.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    var u = curUnit();
+    if (!u) return;
+    if (act === 'zh'){ showZh[tab] = !showZh[tab]; render(); }
+    else if (act === 'done'){
+      var k = doneKey(tab, u.id);
+      if (done[k]) delete done[k]; else done[k] = true;
+      saveDone(); render();
+    }
+  });
+  $('tabCloze').addEventListener('click', function(){ switchTab('cloze'); });
+  $('tabTrans').addEventListener('click', function(){ switchTab('trans'); });
+
+  /* 主题 */
+  (function(){
+    var KEY = 'aurora_theme';
+    var mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    var mode = 'auto';
+    try { var v = localStorage.getItem(KEY); if (v === 'light' || v === 'dark' || v === 'auto') mode = v; } catch (e) {}
+    var btn = $('themeBtn');
+    function resolved(){ return mode === 'auto' ? ((mql && mql.matches) ? 'dark' : 'light') : mode; }
+    function text(){ return mode === 'auto' ? '跟随系统' : (mode === 'dark' ? '深色' : '浅色'); }
+    function paint(){
+      document.documentElement.setAttribute('data-theme', resolved());
+      if (btn) btn.textContent = '主题：' + text();
+    }
+    paint();
+    if (mql){
+      var onSys = function(){ if (mode === 'auto') paint(); };
+      if (mql.addEventListener) mql.addEventListener('change', onSys); else if (mql.addListener) mql.addListener(onSys);
+    }
+    window.addEventListener('storage', function(e){
+      if (e.key !== KEY) return;
+      var v = e.newValue;
+      mode = (v === 'light' || v === 'dark' || v === 'auto') ? v : 'auto';
+      paint();
+    });
+    if (btn) btn.addEventListener('click', function(){
+      mode = mode === 'auto' ? 'light' : (mode === 'light' ? 'dark' : 'auto');
+      try { localStorage.setItem(KEY, mode); } catch (e) {}
+      paint();
+    });
+  })();
+
+  /* 加载题库（私有 bucket，登录后可读） */
+  function boot(){
+    if (!window.LeoStudyData){ content.innerHTML = '<p class="loading err">加载器没准备好，请刷新页面。</p>'; return; }
+    window.LeoStudyData.load('gaojiyuedu.json').then(function(d){
+      DATA = d;
+      if (!cur.cloze && d.cloze && d.cloze.length) cur.cloze = d.cloze[0].id;
+      if (!cur.trans && d.trans && d.trans.length) cur.trans = d.trans[0].id;
+      render();
+      pushProgress();
+      restoreRemote();
+    }).catch(function(err){
+      content.innerHTML = '<p class="loading err">' + esc(window.LeoStudyData.errText(err)) + '<br>请刷新页面重试</p>';
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+</body>
+</html>
