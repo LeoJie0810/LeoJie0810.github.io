@@ -86,9 +86,16 @@
   .bl::before{content:attr(data-n);position:absolute;top:-0.72em;left:-1px;font-size:9px;font-weight:700;
     color:var(--accent2);line-height:1;opacity:.95}
 
+  /* 中文译文里对应的译文标记：同色系但更轻，上标数字与英文空号一一对应 */
+  .zb{position:relative;display:inline-block;line-height:1.35;padding:0 3px;margin:0 1px;border-radius:4px;
+    background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent);font-weight:600;
+    border-bottom:1.5px dotted var(--accent2);white-space:nowrap}
+  .zb::before{content:attr(data-n);position:absolute;top:-0.62em;left:-1px;font-size:9px;font-weight:700;
+    color:var(--accent2);line-height:1;opacity:.95}
+
   .passage .para{margin:0 0 6px}
   .passage .en{font-size:16.5px;line-height:2.15;margin:0 0 10px;letter-spacing:.002em}
-  .passage .zh,.tmain .zh{font-size:14px;line-height:1.9;color:var(--sub);border-left:3px solid var(--line);padding-left:12px;margin:2px 0 22px}
+  .passage .zh,.tmain .zh{font-size:14px;line-height:2.05;color:var(--sub);border-left:3px solid var(--line);padding-left:12px;margin:2px 0 22px}
   .no-zh .zh{display:none}
   .note{font-size:12.5px;color:var(--sub);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:14px 0 0;line-height:1.7}
 
@@ -243,10 +250,10 @@
       '<div class="eyebrow">Cloze 完形 · Unit ' + u.unit + '</div>' +
       '<h2>' + esc(u.title) + '</h2></div>' + unitActions('cloze', u) + '</header>' +
       '<p class="instr">' + esc(u.instruction) + '</p>' +
-      '<p class="legend">文中 <span class="bl" data-n="n">橙色标记</span> 是填入的答案，上标小数字是原来的空号。</p>' +
+      '<p class="legend">文中 <span class="bl" data-n="1">橙色标记</span> 是填入的答案，上标小数字是原来的空号；中文译文里 <span class="zb" data-n="1">同色标记</span> 是与之对应的译文，编号相同。</p>' +
       '<div class="passage' + (showZh.cloze ? '' : ' no-zh') + '">';
     u.paras.forEach(function(p){
-      h += '<div class="para"><p class="en">' + p.en + '</p><p class="zh">' + esc(p.zh) + '</p></div>';
+      h += '<div class="para"><p class="en">' + p.en + '</p><p class="zh">' + p.zh + '</p></div>';
     });
     h += '</div>';
     if (u.note) h += '<p class="note">' + esc(u.note) + '</p>';
