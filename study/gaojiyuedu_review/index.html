@@ -95,6 +95,9 @@
   .zb::before{content:attr(data-n);position:absolute;top:-0.62em;left:-1px;font-size:9px;font-weight:700;
     color:var(--accent2);line-height:1;opacity:.95}
 
+  /* 隐藏答案（挖空自测）：去掉高亮，只留下划线与上标空号 */
+  .bl.hid,.zb.hid{background:transparent;color:var(--accent2);border-bottom-style:dashed;font-weight:600}
+
   .passage .para{margin:0 0 6px}
   .passage .en{font-size:16.5px;line-height:2.15;margin:0 0 10px;letter-spacing:.002em}
   .passage .zh,.tmain .zh{font-size:14px;line-height:2.05;color:var(--sub);border-left:3px solid var(--line);padding-left:12px;margin:2px 0 22px}
@@ -181,6 +184,7 @@
   var tab = 'cloze';
   var cur = { cloze: 'u1', trans: 'u1' };
   var showZh = { cloze: true };
+  var hideAns = false;         /* Cloze：隐藏填入的答案（挖空自测） */
   var openZh = {};            /* 逐句译文开关：key = unitId:index，默认关闭 */
   var done = {};
   var STORE = 'gaojiyuedu_done_v1';
@@ -281,28 +285,43 @@
   function clozeActions(u){
     return '<div class="uact">' +
       '<button type="button" class="ghostbtn" data-act="zh">中文对照：' + (showZh.cloze ? '开' : '关') + '</button>' +
+      '<button type="button" class="ghostbtn' + (hideAns ? ' isdone' : '') + '" data-act="ans">' + (hideAns ? '显示答案' : '隐藏答案') + '</button>' +
       '<button type="button" class="ghostbtn' + (isDone(u.id) ? ' isdone' : '') + '" data-act="done">' +
       (isDone(u.id) ? '✓ 已掌握' : '标记已掌握') + '</button>' +
       '</div>';
   }
 
+  /* 把英文里的答案 .bl 和译文里对应的 .zb 都替换成挖空；编号仍保留在上标里 */
+  function maskAnswers(s){
+    return s.replace(/<span class="(bl|zb)" data-n="(\d+)">[^<]*<\/span>/g, function(_, cls, n){
+      return '<span class="' + cls + ' hid" data-n="' + n + '">' + (cls === 'bl' ? '_______' : '＿＿＿') + '</span>';
+    });
+  }
+
   function renderCloze(){
     var u = curUnit();
     if (!u){ content.innerHTML = '<p class="empty">这个单元还没有内容。</p>'; return; }
+    var legend = hideAns
+      ? '答案已隐藏：文中 <span class="bl hid" data-n="1">_______</span> 与译文里 <span class="zb hid" data-n="1">＿＿＿</span> 都是挖空位置，上标小数字是原空号；点「显示答案」恢复。'
+      : '文中 <span class="bl" data-n="1">橙色标记</span> 是填入的答案，上标小数字是原来的空号；中文译文里 <span class="zb" data-n="1">同色标记</span> 是与之对应的译文，编号相同。';
     var h = '<header class="uhead"><div>' +
       '<div class="eyebrow">Cloze 完形 · Unit ' + u.unit + '</div>' +
       '<h2>' + esc(u.title) + '</h2></div>' + clozeActions(u) + '</header>' +
       '<p class="instr">' + esc(u.instruction) + '</p>' +
-      '<p class="legend">文中 <span class="bl" data-n="1">橙色标记</span> 是填入的答案，上标小数字是原来的空号；中文译文里 <span class="zb" data-n="1">同色标记</span> 是与之对应的译文，编号相同。</p>' +
+      '<p class="legend">' + legend + '</p>' +
       '<div class="passage' + (showZh.cloze ? '' : ' no-zh') + '">';
     u.paras.forEach(function(p){
-      h += '<div class="para"><p class="en">' + p.en + '</p><p class="zh">' + p.zh + '</p></div>';
+      var en = hideAns ? maskAnswers(p.en) : p.en;
+      var zh = hideAns ? maskAnswers(p.zh) : p.zh;
+      h += '<div class="para"><p class="en">' + en + '</p><p class="zh">' + zh + '</p></div>';
     });
     h += '</div>';
-    if (u.note) h += '<p class="note">' + esc(u.note) + '</p>';
-    h += '<details class="key"><summary>本单元答案速查（1–15）</summary><div class="keygrid">' +
-         u.answers.map(function(a){ return '<span class="kitem"><b>' + a.n + '</b>' + esc(a.answer) + '</span>'; }).join('') +
-         '</div></details>';
+    if (!hideAns){
+      if (u.note) h += '<p class="note">' + esc(u.note) + '</p>';
+      h += '<details class="key"><summary>本单元答案速查（1–15）</summary><div class="keygrid">' +
+           u.answers.map(function(a){ return '<span class="kitem"><b>' + a.n + '</b>' + esc(a.answer) + '</span>'; }).join('') +
+           '</div></details>';
+    }
     content.innerHTML = h;
   }
 
@@ -361,6 +380,7 @@
     if (!u) return;
 
     if (act === 'zh'){ showZh.cloze = !showZh.cloze; render(); return; }
+    if (act === 'ans'){ hideAns = !hideAns; render(); return; }
     if (act === 'done'){
       var k = 'c:' + u.id;
       if (done[k]) delete done[k]; else done[k] = true;
