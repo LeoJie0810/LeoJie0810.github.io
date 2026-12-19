@@ -93,6 +93,7 @@
   .blk li{margin:6px 0}
   .blk.code{margin:14px 0;padding:13px 16px;background:var(--soft);border:1px solid var(--line);border-radius:9px;overflow-x:auto}
   .blk.code pre{margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:12.5px;line-height:1.7;color:var(--ink)}
+  .blk code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.9em;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
   figure{margin:18px 0}
   figure img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fff}
   figcaption{font-size:12px;color:var(--sub);margin-top:7px;line-height:1.6}
@@ -326,14 +327,19 @@
     try{ return katex.renderToString(normTex(t), {displayMode:!!display, throwOnError:false, strict:false, output:'html'}); }
     catch(e){ return '<span class="mathraw">'+esc(t)+'</span>'; }
   }
+  function inlineMd(s){
+    return esc(s)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
   function rich(text){
     var s=String(text||''), out='', i=0;
     while(i<s.length){
       var a=s.indexOf('$',i);
-      if(a<0){out+=esc(s.slice(i)).replace(/\n/g,'<br>');break;}
+      if(a<0){out+=inlineMd(s.slice(i)).replace(/\n/g,'<br>');break;}
       var b=s.indexOf('$',a+1);
-      if(b<0){out+=esc(s.slice(i)).replace(/\n/g,'<br>');break;}
-      out+=esc(s.slice(i,a)).replace(/\n/g,'<br>');
+      if(b<0){out+=inlineMd(s.slice(i)).replace(/\n/g,'<br>');break;}
+      out+=inlineMd(s.slice(i,a)).replace(/\n/g,'<br>');
       out+=tex(s.slice(a+1,b), false);
       i=b+1;
     }
@@ -401,7 +407,7 @@
     h+='<h3 class="ovh">怎么用</h3>';
     h+='<p class="ovnote">第一遍按章节顺序读，重点看每节的“例”和“解”；第二遍只看每节末尾的步骤与易错点；考前切到“刷题”，先做必刷题，再用全部题补漏。选择/填空可直接看答案，计算题建议先在纸上写完整过程再展开答案。</p>';
     h+='<h3 class="ovh">资料范围</h3>';
-    h+='<p class="ovnote">依据课程 PPT（CH1、CH2、CH3、CH4、CH5、CH7、CH8 与复习课）和 3 套习题/样卷整理；CH6 在课程资料中没有单独文件，讲义把同步时序设计放在第 6 章，便于按“分析→设计”学习。PPT 中的电路图/波形图未逐张嵌入，文字与公式已覆盖主要考点。</p>';
+    h+='<p class="ovnote">依据课程 PPT（CH1、CH2、CH3、CH4、CH5、CH7、CH8）、3 套习题/样卷和《数电复习课完善版》（80 页复习课件）补充整理：补齐了代入规则、余 3 码转换、74138 组成全加器、MUX 实现组合函数、险象判别、74163 模 60、M 序列、串行加法器、状态对图、阵列图与 ADC/DAC 计算等内容。CH6 在课程资料中没有单独文件，讲义把同步时序设计放在第 6 章，便于按“分析→设计”学习。PPT 中的电路图/波形图未逐张嵌入，文字与公式已覆盖主要考点。</p>';
     kread.innerHTML=h;
     if(scroll) window.scrollTo({top:0,behavior:'smooth'});
   }
