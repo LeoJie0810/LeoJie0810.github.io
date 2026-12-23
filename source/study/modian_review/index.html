@@ -251,7 +251,7 @@
   <a class="back" href="/study/" aria-label="返回学习空间">←</a>
   <div class="titles">
     <h1>电子线路</h1>
-    <p>模拟电子电路 · 6 章知识点 · 411 道题</p>
+    <p>模拟电子电路 · <span id="subCh">6</span> 章知识点 · <span id="subQ">411</span> 道题</p>
   </div>
   <div class="topright">
     <button class="themebtn" id="themeBtn" type="button">主题：跟随系统</button>
@@ -364,10 +364,17 @@
   var totalSec=0;
   KB.forEach(function(ch){ if(!ch.n) return; ch.sections.forEach(function(){totalSec++;}); });
   secCount.textContent=' · '+totalSec+' 节';
+  var totalCh=KB.filter(function(ch){return ch.n;}).length;
+  var figSet={};
+  KB.forEach(function(ch){ch.sections.forEach(function(s){s.blocks.forEach(function(b){if(b.t==='img')figSet[b.src]=1;});});});
+  var figCount=Object.keys(figSet).length;
+  var subCh=document.getElementById('subCh'), subQ=document.getElementById('subQ');
+  if(subCh) subCh.textContent=totalCh;
+  if(subQ) subQ.textContent=QS.length;
 
   var cur={c:-1,s:0};
   function buildNav(){
-    var html='<button class="ovbtn'+(cur.c<0?' on':'')+'" id="ovBtn" type="button">总览 · 六章索引</button>';
+    var html='<button class="ovbtn'+(cur.c<0?' on':'')+'" id="ovBtn" type="button">总览 · 章索引</button>';
     KB.forEach(function(ch,ci){
       var open = ci===cur.c;
       html+='<div class="ch'+(open?' open':'')+'" data-c="'+ci+'">';
@@ -404,8 +411,8 @@
     var qByCh={};
     QS.forEach(function(q){qByCh[q.ch]=(qByCh[q.ch]||0)+1;});
     var h='<div class="crumb">模拟电子电路 · 复习讲义</div><h2>知识点总览</h2>';
-    h+='<p class="sec-lead">6 章 · '+totalSec+' 节 · 51 张电路图 · 公式用 KaTeX 排版</p>';
-    h+='<p class="intro">读一张放大电路图，可以从两个问题入手：没有信号时，管子工作在哪个区？加上信号后，哪一支路的电流变化，使输出电压改变？前四章用这两个问题分析器件与电路，后两章讨论频率和反馈如何改变放大效果。</p>';
+    h+='<p class="sec-lead">'+totalCh+' 章 · '+totalSec+' 节 · '+figCount+' 张电路图 · 公式用 KaTeX 排版</p>';
+    h+='<p class="intro">读一张放大电路图，可以从两个问题入手：没有信号时，管子工作在哪个区？加上信号后，哪一支路的电流变化，使输出电压改变？讲义先讲器件与基本放大，再讲集成运放、信号处理、频率响应与反馈，最后是波形产生、功放与稳压电源。</p>';
     h+='<div class="ovgrid">';
     KB.forEach(function(ch,ci){
       if(!ch.n) return;
@@ -416,7 +423,7 @@
       h+='</button>';
     });
     h+='</div>';
-    h+='<p class="ovnote">讲义按专题组织（第 3 章是恒流源与差分放大），题库按教材六章划分，两者章号不完全对应；对照知识点名称即可。</p>';
+    h+='<p class="ovnote">讲义按课程目录分八章组织，另加第 9 章附录（考频星级、真题题型、答题模板与易错点）；题库按教材六章划分；第 7、8 章（波形产生与变换、功放与稳压电源）在题库中未单列对应题目。对照知识点名称即可。</p>';
     var pre=KB[0];
     pre.sections.forEach(function(sec){
       if(/难点速查/.test(sec.title)){
