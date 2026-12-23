@@ -134,6 +134,12 @@ body.is-home .nav:not(.scrolled) .menu-item.active{color:#fff;background:rgba(25
 body.is-home .nav:not(.scrolled) .icon-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26);color:#fff}
 body.is-home .nav:not(.scrolled) .icon-btn:hover{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.5);color:#fff}
 body.is-home .nav:not(.scrolled) .brand-avatar{border-color:rgba(255,255,255,.45)}
+/* 浅色首页：导航用暖柔柔光遮罩，不压深灰条，避免手机上半截发闷 */
+html[data-theme="light"] body.is-home .nav:not(.scrolled){
+  background:linear-gradient(180deg,rgba(244,232,214,.34) 0%,rgba(244,232,214,.10) 60%,rgba(244,232,214,0) 100%);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+html[data-theme="light"] body.is-home .nav:not(.scrolled) .icon-btn{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.32)}
 
 /* 内页：深色玻璃导航，压在日落照片上保持可读 */
 body:not(.is-home) .nav:not(.scrolled){
@@ -204,7 +210,13 @@ html[data-theme="light"] .hero{
   background-color:var(--page-top);
 }
 html[data-theme="light"] .hero-mask{
-  background:radial-gradient(760px 420px at 50% 36%,rgba(8,12,18,.30),rgba(8,12,18,.07) 60%,transparent 80%);
+  background:radial-gradient(760px 420px at 50% 36%,rgba(8,12,18,.20),rgba(8,12,18,.05) 60%,transparent 80%);
+}
+/* 手机浅色：顶部暖灰已提亮，再减弱压暗遮罩，避免上半截偏脏 */
+@media (max-width:768px){
+  html[data-theme="light"] .hero-mask{
+    background:radial-gradient(760px 420px at 50% 36%,rgba(8,12,18,.12),transparent 62%);
+  }
 }
 html[data-theme="light"] .hero::after{display:none}
 /* 浅色首页：Hero 下方铺一层日晕奶油色，向页面米白过渡，接住图片底边 */
